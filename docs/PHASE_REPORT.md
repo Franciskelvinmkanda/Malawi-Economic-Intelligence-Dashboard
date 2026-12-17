@@ -27,7 +27,7 @@ Outstanding operational work:
 
 ## Phase 2 — Initial data pipeline
 
-**Implementation complete for the initial World Bank annual connector; automated tests pass. Live end-to-end provider-to-Supabase ingestion is not yet verified.**
+**Implementation complete for the initial World Bank annual connector; automated tests are in place. The latest changes still require a fresh CI run, and live end-to-end provider-to-Supabase ingestion is not yet verified.**
 
 Implemented:
 - World Bank Indicators API v2 client with pagination, bounded retries, rate-limit handling and UTC-normalised provider update timestamps.
