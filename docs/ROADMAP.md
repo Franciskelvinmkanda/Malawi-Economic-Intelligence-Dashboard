@@ -34,7 +34,8 @@
 - [x] Preserve RBM buying, middle and selling values as separate daily series with date, retrieval time, source URL and raw SHA-256.
 - [x] Add same-date idempotency and revision records.
 - [x] Add scheduled weekday RBM ingestion workflow.
-- [ ] Pass CI and verify live RBM-to-Supabase ingestion.
+- [x] Pass CI: 18 tests passed, compilation, migration consistency, SQLite migrations and Django system checks all passed.
+- [ ] Verify a successful live RBM-to-Supabase ingestion.
 - [ ] Review RBM reuse/redistribution terms before public redistribution.
 - [ ] Implement RBM monthly inflation and NSO/Ministry datasets.
 
