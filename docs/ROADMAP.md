@@ -35,7 +35,7 @@
 - [x] Add same-date idempotency and revision records.
 - [x] Add scheduled weekday RBM ingestion workflow.
 - [x] Pass CI: 18 tests passed, compilation, migration consistency, SQLite migrations and Django system checks all passed.
-- [ ] Verify a successful live RBM-to-Supabase ingestion.
+- [x] Verify live RBM-to-Supabase ingestion: 38 currencies, 114 daily observations (buying, middle and selling), publication date 17 December 2026.
 - [ ] Review RBM reuse/redistribution terms before public redistribution.
 - [ ] Implement RBM monthly inflation and NSO/Ministry datasets.
 
