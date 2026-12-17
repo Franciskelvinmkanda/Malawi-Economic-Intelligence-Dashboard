@@ -73,6 +73,9 @@ LANGUAGE_CODE = "en-us"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],
+    # This project deliberately has no Django auth/contenttypes apps or user tables.
+    "UNAUTHENTICATED_USER": None,
+    "UNAUTHENTICATED_TOKEN": None,
 }
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
