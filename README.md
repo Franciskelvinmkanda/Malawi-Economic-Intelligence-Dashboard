@@ -4,33 +4,34 @@ A source-traceable economic data platform for Malawi. The project prioritises ve
 
 ## Project status
 
-- Phase 1: Foundation — in progress
-- Phase 2: Initial data pipeline — in progress
+- Phase 1: Foundation — implementation and Supabase schema deployed; verification completed in CI.
+- Phase 2: Initial World Bank annual pipeline — implementation and automated tests completed; live end-to-end ingestion into Supabase remains pending runtime database credentials and durable archive configuration.
 
 ## Principles
 
 1. Every published value must be traceable to a named source and source URL.
-2. Keep the observation period separate from publication and retrieval timestamps.
+2. Keep the observation period separate from publication, first-seen and retrieval timestamps.
 3. Preserve raw source responses and their SHA-256 hashes.
-4. Preserve changed values as revisions; never silently overwrite history.
+4. Preserve changed values as revisions and support reconstruction of values as known at a past retrieval timestamp.
 5. Never convert annual or monthly source values into fabricated daily observations.
 6. Label derived aggregations, estimates and provisional values clearly.
 7. Treat missing data as unavailable, not zero.
+8. Keep the ingestion database connection private; public API access is not enabled for the operational tables.
 
 ## Initial scope
 
-The first release establishes a source registry, a frequency-aware series model, historical observations and revisions, ingestion run logs, validation checks and a World Bank Indicators API connector for Malawi.
+The foundation establishes a source registry, a frequency-aware series model, historical observations and revisions, ingestion run logs, validation checks and a World Bank Indicators API connector for Malawi.
 
 The first connector is an initial historical macroeconomic source, not a substitute for primary Malawi releases from the Reserve Bank of Malawi (RBM), National Statistical Office (NSO) or Ministry of Finance.
 
 ## Architecture
 
 - Backend: Python, Django and Django REST Framework
-- Database: PostgreSQL
+- Database: Supabase PostgreSQL
 - Ingestion: Python HTTP client and Django management command
-- Validation and tests: pytest
+- Validation and tests: pytest and pytest-django
 - Frontend: React (planned after the data foundation is verified)
-- Automation: GitHub Actions (scheduled ingestion to be enabled after deployment configuration)
+- Automation: GitHub Actions for compile, migration consistency, migration application and tests
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DATA_POLICY.md), [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md).
 
@@ -38,12 +39,12 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DAT
 
 1. Create a virtual environment.
 2. Install `requirements.txt`.
-3. Copy `.env.example` to `.env` and configure PostgreSQL.
+3. Copy `.env.example` to `.env` and configure `DJANGO_SECRET_KEY` and `DATABASE_URL`.
 4. Run migrations with `python manage.py migrate`.
 5. Run tests with `pytest`.
 6. Run the initial import with `python manage.py ingest_world_bank`.
 
-The connector is designed to be testable with mocked HTTP responses. Live data retrieval requires network access.
+The connector is designed to be testable with mocked HTTP responses. The Supabase schema has been provisioned and checked. A live ingestion run still requires a private Django database connection string and a durable raw archive location for a deployed runtime.
 
 ## Sources
 
