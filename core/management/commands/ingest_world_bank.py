@@ -9,7 +9,6 @@ from django.db import transaction
 from django.utils import timezone as django_timezone
 
 from core.models import DataQualityCheck, Indicator, IngestionRun, Observation, ObservationRevision, Series, Source
-from core.services.archive import archive_raw_file
 from core.services.world_bank import WorldBankClient, canonical_json_bytes, parse_world_bank_response
 
 # Observation.value is a DecimalField(max_digits=30, decimal_places=10).
@@ -86,7 +85,7 @@ class Command(BaseCommand):
                 raw_path = raw_dir / f"{started:%Y%m%dT%H%M%SZ}-{parsed.raw_hash[:12]}.json"
                 raw_path.write_bytes(raw_bytes)
                 digest = parsed.raw_hash
-                archive_location = archive_raw_file(raw_path, f"world-bank/{code}", digest)
+                archive_location = str(raw_path)
 
                 indicator, _ = Indicator.objects.get_or_create(
                     code=code,
@@ -215,9 +214,7 @@ class Command(BaseCommand):
                     partial_path = partial_dir / f"{started:%Y%m%dT%H%M%SZ}-{partial_hash[:12]}-partial.json"
                     partial_path.write_bytes(partial_bytes)
                     try:
-                        run.raw_archive_path = archive_raw_file(
-                            partial_path, f"world-bank/{code}/partial", partial_hash
-                        )
+                        run.raw_archive_path = str(partial_path)
                     except Exception as archive_exc:
                         run.raw_archive_path = str(partial_path)
                         self.stderr.write(self.style.ERROR(
