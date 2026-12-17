@@ -7,10 +7,10 @@
 - [x] Add health endpoint and local configuration template.
 - [x] Document architecture, data policy and phased delivery.
 - [x] Add initial Django schema migrations and verify model/migration consistency in CI.
-- [x] Provision the seven operational tables in MEID Supabase PostgreSQL.
+- [x] Provision the seven operational tables in MEID the existing PostgreSQL host PostgreSQL.
 - [x] Enable RLS, revoke Data API access from public client roles and restrict default privileges for future backend-owned objects.
 - [x] Configure environment-based PostgreSQL connection settings with SSL.
-- [ ] Configure production runtime secrets, durable raw archive, backups and connection pooling.
+- [ ] Configure production runtime secrets, durable raw-data retention, backups and connection pooling.
 
 ## Phase 2 — Initial data pipeline
 
@@ -24,7 +24,7 @@
 - [x] Persist response-quality warnings and rejected-row counts.
 - [x] Add parser, HTTP-client, revision and database-backed ingestion-command tests.
 - [x] Run GitHub Actions checks for compilation, migration consistency, migrations, tests and Django system checks.
-- [ ] Run a live World Bank-to-Supabase ingestion using the deployed Django runtime and durable archive.
+- [ ] Run a live World Bank-to-the existing PostgreSQL host ingestion using the deployed Django runtime and durable archive.
 - [ ] Confirm dataset-specific publication/vintage timestamps and formal plausibility thresholds for each selected series.
 
 ## Phase 3 — Primary Malawi sources
@@ -35,7 +35,7 @@
 - [x] Add same-date idempotency and revision records.
 - [x] Add scheduled weekday RBM ingestion workflow.
 - [x] Pass CI: 18 tests passed, compilation, migration consistency, SQLite migrations and Django system checks all passed.
-- [x] Verify live RBM-to-Supabase ingestion: 38 currencies, 114 daily observations (buying, middle and selling), publication date 17 December 2026.
+- [x] Verify live RBM-to-the existing PostgreSQL host ingestion: 38 currencies, 114 daily observations (buying, middle and selling), publication date 17 December 2026.
 - [ ] Review RBM reuse/redistribution terms before public redistribution.
 - [x] Implement and live-validate NSO monthly headline, food and non-food year-on-year CPI connector (PR #7; 39 observations loaded).
 - [ ] Implement RBM monthly financial/inflation datasets and NSO trade/GDP/agriculture connectors.
@@ -59,3 +59,11 @@
 ## Phase 3 — Next verified dataset
 
 - [x] Implement and live-verify NSO monthly international merchandise trade statistics (exports, imports and trade balance), preserving provisional status and USD units.
+
+
+## Database hosting transition
+
+- [ ] Create a Neon project and use its pooled PostgreSQL connection string with TLS.
+- [ ] Migrate the existing PostgreSQL schema, catalogue, observations, revision history and ingestion audit records to Neon.
+- [ ] Verify table counts, latest periods, constraints and Django migration state before cutover.
+- [ ] Update MEID_DATABASE_URL only after the Neon migration is verified.
