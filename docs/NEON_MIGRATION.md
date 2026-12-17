@@ -18,7 +18,7 @@ Set DATABASE_URL to the Neon pooled connection string in a trusted environment, 
 python manage.py migrate --noinput
 ```
 
-Django migrations are the schema source of truth. Do not run the legacy Supabase-specific SQL files on Neon.
+Django migrations are the schema source of truth. The Supabase-specific provisioning SQL has been removed; Django migrations are the schema source of truth.
 
 ## 3. Transfer existing application data
 
