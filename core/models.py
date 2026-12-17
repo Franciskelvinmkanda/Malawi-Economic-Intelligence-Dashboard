@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 
 class Source(models.Model):
@@ -67,6 +68,7 @@ class Observation(models.Model):
     period_end = models.DateField()
     value = models.DecimalField(max_digits=30, decimal_places=10, null=True, blank=True)
     source_published_at = models.DateTimeField(null=True, blank=True)
+    first_seen_at = models.DateTimeField(default=timezone.now)
     retrieved_at = models.DateTimeField()
     source_url = models.URLField()
     source_status = models.CharField(max_length=40, blank=True)
@@ -87,6 +89,8 @@ class Observation(models.Model):
 
     def value_as_of(self, timestamp):
         """Return the last known value at a retrieval timestamp using the revision audit trail."""
+        if timestamp < self.first_seen_at:
+            return None
         value = self.value
         later_revisions = self.revisions.filter(detected_at__gt=timestamp).order_by("-detected_at", "-pk")
         for revision in later_revisions:
