@@ -103,7 +103,11 @@ class RBMExchangeRatesClient:
             try:
                 response = self.session.get(
                     RBM_URL, timeout=self.timeout,
-                    headers={"User-Agent":"MEID-data-ingestion/1.0 (+https://github.com/Naive16/Malawi-Economic-Intelligence-Dashboard)"}
+                    headers={
+                        "User-Agent":"MEID-data-ingestion/1.1 (+https://github.com/Naive16/Malawi-Economic-Intelligence-Dashboard)",
+                        "Accept":"text/html,application/xhtml+xml",
+                        "Cache-Control":"no-cache",
+                    }
                 )
                 if response.status_code in RETRYABLE: response.raise_for_status()
                 response.raise_for_status()
