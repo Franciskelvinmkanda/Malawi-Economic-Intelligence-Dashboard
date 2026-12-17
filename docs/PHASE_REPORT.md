@@ -83,10 +83,22 @@ Verification:
 - World Bank source has no observations yet. RBM reuse/redistribution terms, durable raw archive, independent backups, production connection pooling, and NSO/Ministry connectors remain outstanding.
 
 
-## Phase 3 — NSO monthly CPI connector (in progress)
+## Phase 3 — NSO monthly CPI connector
 
-- Official NSO CPI archive and November 2026 report verified.
-- Added a connector to discover the latest dated official report, parse monthly headline, food and non-food year-on-year inflation observations, archive raw HTML and hash it.
-- Added monthly series, idempotent persistence, revision history, provenance, quality check, retry logic, automated tests and a twice-monthly workflow.
-- Publication timestamp is not inferred; source remains under review pending reuse/redistribution terms.
-- PR #7 is open. CI and live NSO-to-Supabase ingestion are pending. Do not treat this connector as operational until the live report layout is validated and database counts are verified.
+**Implemented, merged and live-verified.**
+
+- PR #7 merged as `077d0a433f4a556891a0d364c1e581949461fba0`; PR #8 merged as `e88db5db88ee2492238f872dc6f0f3939288260a`.
+- Official NSO CPI archive and November 2026 report verified. Connector discovers the latest dated official report and parses the monthly headline, food and non-food year-on-year inflation history.
+- Added monthly series, idempotent persistence, revision history, provenance, raw HTML SHA-256 archive, quality check, bounded HTTP retries, tests and a twice-monthly workflow.
+- Two live NSO-to-Supabase runs succeeded. First run inserted **39 observations** (13 months × 3 series); second run inserted **0** and revised **0**, confirming idempotency.
+- Supabase confirms periods from November 2025 through November 2026, with latest values: headline 18.1%, food 12.9%, non-food 27.1%.
+- The first live data-quality check passed. The source publication timestamp is not inferred; raw HTML is temporarily retained as a 90-day GitHub Actions artifact.
+- Source remains under review pending reuse/redistribution terms.
+
+## Phase 3 — Current Supabase snapshot — 17 December 2026
+
+- 3 sources; 123 indicators; 123 series; 153 observations; 0 revisions.
+- 3 successful ingestion runs: 1 RBM daily exchange-rate run and 2 NSO CPI runs.
+- 8 failed attempts retained for audit: 6 World Bank upstream API failures and 2 early RBM parser failures.
+- The 153 observations comprise 114 daily RBM exchange-rate values and 39 monthly NSO CPI values.
+- World Bank source still has no observations. Durable raw archive, independent backups, production connection pooling, reuse-term reviews and additional NSO/Ministry connectors remain outstanding.
