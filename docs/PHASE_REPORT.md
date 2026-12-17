@@ -16,7 +16,9 @@ Implemented:
 Verification:
 - GitHub Actions confirmed Python compilation, `makemigrations --check --dry-run`, SQLite migration application, automated tests and Django system checks.
 - Supabase table inspection confirmed all seven operational tables, expected columns, primary keys and foreign-key relationships.
-- Supabase migration history confirms the initial schema migration and first-seen timestamp migration were applied.
+- The initial World Bank catalogue is seeded in Supabase: one source, six indicators and six annual series. The source remains under review pending dataset-specific methodology and reuse-term checks.
+- Supabase migration history confirms the initial schema migration, first-seen timestamp migration and access-hardening migration were applied.
+- Security advisors no longer report publicly executable security-definer functions. The eight RLS-without-policy informational findings are expected for the private backend-only operational tables; public client roles have no table grants.
 
 Outstanding operational work:
 - Configure the deployed Django runtime and private `DATABASE_URL` secret.
@@ -40,8 +42,8 @@ Implemented:
 
 Verification:
 - Latest completed CI run at commit `04bde8f5995aaf73f3d3c11ba37fee8ff7928cd2`: **10 tests passed**, migration consistency passed, migrations applied and Django system checks reported no issues.
-- The Supabase database schema is provisioned. No economic observations have yet been loaded into the project.
-- A live World Bank-to-Supabase run has not been completed because the deployed runtime's private database connection and durable raw archive configuration are not yet available.
+- The Supabase database schema and initial indicator catalogue are provisioned. No economic observations have yet been loaded into the project.
+- A manual GitHub Actions ingestion workflow is provided. Before it can run, add repository Actions secrets `MEID_DATABASE_URL` and `MEID_DJANGO_SECRET_KEY`. It uploads raw response files as a 90-day workflow artifact; this is a temporary transfer/inspection mechanism, not a long-term archive. A live World Bank-to-Supabase run has not yet been completed.
 
 ## Important limits
 
