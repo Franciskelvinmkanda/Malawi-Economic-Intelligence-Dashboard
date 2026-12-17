@@ -29,7 +29,7 @@ Inflation, GDP growth, official exchange rate, exports, imports and agriculture 
 
 ## Database access and security
 
-The application uses standard PostgreSQL through Django’s DATABASE_URL setting and is not coupled to a vendor-specific SDK or Data API. For Neon, store the private pooled connection string in the GitHub Actions secret MEID_DATABASE_URL and the deployed backend environment. Keep sslmode=require, do not expose credentials to React or a browser, and use a least-privilege database role for the application. Django migrations are the schema source of truth; do not run the legacy Supabase-specific SQL scripts against Neon.
+The application uses standard PostgreSQL through Django’s DATABASE_URL setting and is not coupled to a vendor-specific SDK or Data API. For Neon, store the private pooled connection string in the GitHub Actions secret MEID_DATABASE_URL and the deployed backend environment. Keep sslmode=require, do not expose credentials to React or a browser, and use a least-privilege database role for the application. Django migrations are the schema source of truth. Supabase-specific provisioning SQL has been removed from the repository.
 
 The currently verified live database is still the existing Supabase PostgreSQL project. Neon becomes the active database only after a Neon project is provisioned, the schema and data are migrated, row counts and key constraints are verified, and MEID_DATABASE_URL is updated. Do not switch scheduled ingestion to an empty Neon database.
 
