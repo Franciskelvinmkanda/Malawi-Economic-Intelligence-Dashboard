@@ -27,14 +27,17 @@ class _PageParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.headings, self.rows = [], []
-        self.heading, self.row, self.cell = False, False, False
-        self.heading_parts, self.row_parts, self.cell_parts = [], [], []
+        self.heading, self.row, self.cell, self.date_span = False, False, False, False
+        self.heading_parts, self.row_parts, self.cell_parts, self.date_parts = [], [], [], []
+        self.date_text = ""
     def handle_starttag(self, tag, attrs):
         tag = tag.lower()
         if tag in {"h1","h2","h3","h4","h5","h6"}:
             self.heading, self.heading_parts = True, []
         elif tag == "tr":
             self.row, self.row_parts = True, []
+        elif tag == "span" and dict(attrs).get("id") == "exhangeRateDate":
+            self.date_span, self.date_parts = True, []
         elif tag in {"td","th"} and self.row:
             self.cell, self.cell_parts = True, []
     def handle_endtag(self, tag):
@@ -43,6 +46,9 @@ class _PageParser(HTMLParser):
             value = " ".join("".join(self.heading_parts).split())
             if value: self.headings.append(value)
             self.heading = False
+        elif tag == "span" and self.date_span:
+            self.date_text = " ".join("".join(self.date_parts).split())
+            self.date_span = False
         elif tag in {"td","th"} and self.cell:
             self.row_parts.append(" ".join("".join(self.cell_parts).split()))
             self.cell = False
@@ -51,6 +57,7 @@ class _PageParser(HTMLParser):
             self.row = False
     def handle_data(self, data):
         if self.heading: self.heading_parts.append(data)
+        if self.date_span: self.date_parts.append(data)
         if self.cell: self.cell_parts.append(data)
 
 def parse_rbm_exchange_rates(html: str) -> ParsedRBMRates:
@@ -59,8 +66,9 @@ def parse_rbm_exchange_rates(html: str) -> ParsedRBMRates:
     parser = _PageParser()
     parser.feed(html)
     rate_date = None
-    for heading in parser.headings:
-        match = DATE_RE.search(heading)
+    date_candidates = [parser.date_text, *parser.headings]
+    for candidate in date_candidates:
+        match = DATE_RE.search(candidate) or re.search(r"(\d{1,2}-[A-Za-z]+-\d{4})", candidate)
         if match:
             for fmt in ("%d-%B-%Y", "%d-%b-%Y"):
                 try:
