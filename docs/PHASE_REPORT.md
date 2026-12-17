@@ -123,3 +123,16 @@ Verification:
 - 8 failed attempts retained for audit: 6 World Bank upstream API failures and 2 early RBM parser failures.
 - 192 observations comprise 114 daily RBM rate values, 39 monthly CPI values and 39 monthly trade values.
 - World Bank source still has no observations. Durable raw archive, independent backups, production connection pooling, reuse-term reviews, and NSO/Ministry GDP/agriculture/fiscal connectors remain outstanding.
+
+
+## Phase 4 — Read-only Django API foundation
+
+**Implemented, merged and CI-verified.**
+
+- PR #10 merged as `cb92e79b618f2d7be3aba0b8ab5df21c55caa01d`.
+- Added GET-only endpoints for approved sources, indicators, series, observations and latest observation by series.
+- Added date, series, indicator and frequency filters, bounded pagination and full source/period/retrieval provenance in observation responses.
+- Public endpoints expose only sources whose registry status is `approved`; RBM and NSO sources under reuse review remain hidden. No Supabase Data API grants were added; Django remains the only API layer.
+- Added API documentation and tests for publication gating, filters, latest values and provenance.
+- CI passed **35 tests**, migration consistency, compilation and Django system checks.
+- This is not a public launch. Production deployment, rate limiting, monitoring, source-term approvals and a full security review remain outstanding.
