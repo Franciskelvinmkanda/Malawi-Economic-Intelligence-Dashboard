@@ -8,7 +8,7 @@
 - [x] Document architecture, data policy and phased delivery.
 - [x] Add initial Django schema migrations and verify model/migration consistency in CI.
 - [x] Provision the seven operational tables in MEID Supabase PostgreSQL.
-- [x] Enable RLS and revoke Data API access from public client roles for backend-only operational tables.
+- [x] Enable RLS, revoke Data API access from public client roles and restrict default privileges for future backend-owned objects.
 - [x] Configure environment-based PostgreSQL connection settings with SSL.
 - [ ] Configure production runtime secrets, durable raw archive, backups and connection pooling.
 
