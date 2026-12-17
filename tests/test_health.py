@@ -21,5 +21,5 @@ def test_health_returns_service_unavailable_when_database_is_down(monkeypatch):
     monkeypatch.setattr("core.views.connection.ensure_connection", fail_connection)
     response = health(RequestFactory().get("/api/health/"))
     assert response.status_code == 503
-    assert response.json()["status"] == "unhealthy"
-    assert response.json()["database"] == "unavailable"
+    assert json.loads(response.content)["status"] == "unhealthy"
+    assert json.loads(response.content)["database"] == "unavailable"
