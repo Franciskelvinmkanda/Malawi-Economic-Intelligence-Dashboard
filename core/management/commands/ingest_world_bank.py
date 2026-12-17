@@ -221,7 +221,7 @@ class Command(BaseCommand):
                     except Exception as archive_exc:
                         run.raw_archive_path = str(partial_path)
                         self.stderr.write(self.style.ERROR(
-                            f"{code}: partial R2 archive failed: {archive_exc}"
+                            f"{code}: partial raw archive verification failed: {archive_exc}"
                         ))
                     run.raw_payload_hash = partial_hash
                     run.provider_updated_at = client.provider_updated_at
