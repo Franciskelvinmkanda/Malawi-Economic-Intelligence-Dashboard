@@ -52,3 +52,15 @@ Verification:
 - Full as-of reconstruction is based on the system's first-seen and detected revision timestamps; it does not claim to reconstruct provider publication vintages that the provider never exposes.
 - Raw archives currently write to the configured runtime filesystem. Production must use durable storage with retention and backup controls.
 - No React frontend, public read-only API, user authentication, production deployment, scheduled ingestion or production monitoring is part of these two phases.
+
+
+## Phase 3 — RBM daily exchange rates
+
+**Implementation added on branch; CI and live ingestion are pending.**
+
+- Official publisher selected: RBM Major Rates page. IMF metadata independently confirms daily RBM publication.
+- Added a parser for the dated HTML table and a Django command that stores buying, middle and selling as separate daily series.
+- Added raw HTML SHA-256 archiving, same-date revision handling, quality checks and a weekday scheduled workflow.
+- The page does not expose a publication timestamp in the inspected data; the connector leaves `source_published_at` null.
+- Source remains under review for reuse/redistribution terms. The publisher identity is verified, but a formal machine API contract has not been established.
+- New tests cover parsing, invalid tables, duplicate currencies, retry behaviour, persistence, idempotency and revisions.
