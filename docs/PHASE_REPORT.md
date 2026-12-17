@@ -140,7 +140,7 @@ Verification:
 
 ## Database hosting decision — 17 December 2026
 
-Neon is the selected PostgreSQL host going forward. The current live database remains the existing Supabase-hosted PostgreSQL instance until a Neon project is provisioned and a verified migration is completed. Django uses standard PostgreSQL and the private DATABASE_URL setting, so application code does not require a vendor SDK. Use Django migrations on Neon; do not execute the legacy Supabase-specific SQL scripts there. No production secret has been switched.
+Neon is the selected PostgreSQL host going forward. The current live database remains the existing Supabase-hosted PostgreSQL instance until a Neon project is provisioned and a verified migration is completed. Django uses standard PostgreSQL and the private DATABASE_URL setting, so application code does not require a vendor SDK. Use Django migrations on Neon; Supabase-specific provisioning SQL has been removed; Django migrations are the schema source of truth. No production secret has been switched.
 
 ## Raw data retention decision — 17 December 2026
 
