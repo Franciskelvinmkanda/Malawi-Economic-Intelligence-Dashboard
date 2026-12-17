@@ -27,7 +27,7 @@ Outstanding operational work:
 
 ## Phase 2 — Initial data pipeline
 
-**Implementation complete for the initial World Bank annual connector; automated tests are in place. The latest changes still require a fresh CI run, and live end-to-end provider-to-Supabase ingestion is not yet verified.**
+**Implementation complete for the initial World Bank annual connector; CI passes. A live World Bank-to-Supabase observation load remains blocked by upstream API timeouts and HTTP 502 responses.**
 
 Implemented:
 - World Bank Indicators API v2 client with pagination, bounded retries, rate-limit handling and UTC-normalised provider update timestamps.
@@ -41,9 +41,9 @@ Implemented:
 - Tests for parsing, pagination, retries, rate limits, revisions, historical reconstruction and database-backed ingestion command behaviour.
 
 Verification:
-- Last verified CI run at commit `04bde8f5995aaf73f3d3c11ba37fee8ff7928cd2`: **10 tests passed**, migration consistency passed, migrations applied and Django system checks reported no issues. Subsequent first-seen timestamp and test changes still require a fresh CI run before merge.
-- The Supabase database schema and initial indicator catalogue are provisioned. No economic observations have yet been loaded into the project.
-- A manual GitHub Actions ingestion workflow is provided. Before it can run, add repository Actions secrets `MEID_DATABASE_URL` and `MEID_DJANGO_SECRET_KEY`. It uploads raw response files as a 90-day workflow artifact; this is a temporary transfer/inspection mechanism, not a long-term archive. A live World Bank-to-Supabase run has not yet been completed.
+- Latest verified CI for the RBM connector and full suite: **18 tests passed**, compilation, migration consistency, SQLite migrations and Django system checks succeeded.
+- The live World Bank workflow successfully connected to Supabase and applied migrations, but the upstream World Bank API returned repeated read timeouts and HTTP 502 responses. Six failed World Bank ingestion-run records were retained; no World Bank observations were inserted.
+- Repository Actions secrets `MEID_DATABASE_URL` and `MEID_DJANGO_SECRET_KEY` are configured. The World Bank workflow is available for manual ingestion and its raw artifact retention is 90 days, not a durable archive.
 
 ## Important limits
 
@@ -56,7 +56,7 @@ Verification:
 
 ## Phase 3 — RBM daily exchange rates
 
-**Code merged to main; automated CI passed; live RBM ingestion is pending.**
+**Code merged to main; automated CI passed; live RBM-to-Supabase ingestion verified.**
 
 - Official publisher selected: RBM Major Rates page. IMF metadata independently confirms daily RBM publication.
 - Added a parser for the dated HTML table and a Django command that stores buying, middle and selling as separate daily series.
@@ -72,3 +72,12 @@ Verification:
 - USD values stored: buying MWK 1,717.0236; middle MWK 1,734.0118; selling MWK 1,751.0000. EUR middle: MWK 1,906.9465.
 - The raw HTML artifact was uploaded to GitHub Actions artifact storage with a 90-day expiry (17 March 2027). This is verified run evidence, not the long-term raw archive solution.
 - Two earlier RBM attempts failed before data persistence because the parser initially expected the date in a heading. The archived live HTML revealed the date span, the parser was corrected, CI passed again, and the final run succeeded.
+
+## Current Supabase data snapshot — 17 December 2026
+
+- 2 registered sources; 120 indicators; 120 series.
+- 114 observations, all from the RBM daily exchange-rate publication dated 17 December 2026.
+- 0 observation revisions on the first successful RBM load.
+- 1 successful ingestion run and 8 failed attempts retained for audit (6 World Bank upstream failures and 2 early RBM parser failures).
+- 1 passing RBM data-quality check and 0 warnings.
+- World Bank source has no observations yet. RBM reuse/redistribution terms, durable raw archive, independent backups, production connection pooling, and NSO/Ministry connectors remain outstanding.
