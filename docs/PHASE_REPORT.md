@@ -67,4 +67,8 @@ Verification:
 - PR #3 merged as commit `e7ee54efb4431fd11a4f2579befb8a5e549f019f`.
 - GitHub Actions CI passed: **18 tests passed**, Python compilation, migration consistency, SQLite migrations and Django system checks all succeeded.
 - PR #4 added a narrow main-branch push trigger for RBM connector/workflow changes and was merged as `181fe466616d778daa36e15c4e53af3d699fab60`.
-- A live run has not yet been confirmed. Supabase still shows six failed World Bank ingestion runs and zero observations; no RBM ingestion run has been recorded.
+- Live RBM-to-Supabase ingestion succeeded on 17 December 2026: 38 currencies × 3 rate types = **114 observations** and 114 daily series, all for the RBM publication date 17 December 2026.
+- Supabase verification confirmed one successful RBM run, 114 inserted observations, zero revisions on the first load and one passing data-quality check.
+- USD values stored: buying MWK 1,717.0236; middle MWK 1,734.0118; selling MWK 1,751.0000. EUR middle: MWK 1,906.9465.
+- The raw HTML artifact was uploaded to GitHub Actions artifact storage with a 90-day expiry (17 March 2027). This is verified run evidence, not the long-term raw archive solution.
+- Two earlier RBM attempts failed before data persistence because the parser initially expected the date in a heading. The archived live HTML revealed the date span, the parser was corrected, CI passed again, and the final run succeeded.
