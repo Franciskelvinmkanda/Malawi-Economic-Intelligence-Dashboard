@@ -3,28 +3,34 @@
 ## System boundaries
 
 - **Django application:** API, source/indicator/series catalogue, persistence and operational records.
-- **PostgreSQL:** canonical structured store. SQLite is only a local fallback for lightweight checks and is not the production target.
+- **Supabase PostgreSQL:** canonical structured store. Django connects using a private server-side PostgreSQL connection string with SSL.
 - **Ingestion service:** provider-specific HTTP clients and parsers, invoked through Django management commands.
-- **Raw archive:** immutable JSON response snapshots on disk during development. Production deployment must use durable object storage or a persistent volume and backup policy before relying on it.
+- **Raw archive:** immutable JSON response snapshots on the configured runtime filesystem during development. Production must use durable object storage or a persistent volume with retention and backup controls.
 - **React client:** planned after the data contract and API are stable.
 
 ## Data model
 
-`Source → Series ← Indicator`; a series is identified by indicator, source, country, frequency and seasonal adjustment. Observations carry a real period start/end, nullable value, source URL, retrieval time, source status and raw-payload hash. Revisions record a changed provider value before the current observation is updated. Ingestion runs and quality checks provide operational auditability.
+`Source → Series ← Indicator`; a series is identified by indicator, source, country, frequency and seasonal adjustment. Observations carry a real period start/end, nullable value, first-seen timestamp, latest retrieval time, source URL, source status and raw-payload hash. Revisions preserve each changed value and allow reconstruction of the value known at a past system retrieval timestamp. Ingestion runs and quality checks provide operational auditability.
 
 ## Time semantics
 
 - `period_start` and `period_end`: period the value describes.
-- `source_published_at`: when the provider published the value, if the provider supplies it.
-- `retrieved_at`: when this system obtained it.
+- `source_published_at`: when the provider published the value, only if supplied.
+- `first_seen_at`: when this system first observed the period.
+- `retrieved_at`: latest time this system retrieved the observation.
 - `provider_updated_at`: provider-level update time, when available.
+- Revision `detected_at`: when a changed value was detected by this system.
 
-These are not interchangeable. The initial World Bank connector imports annual series only. It does not manufacture daily or weekly records from annual values.
+These timestamps are not interchangeable. The initial World Bank connector imports annual series only. It does not manufacture daily or weekly records from annual values. System-time reconstruction does not imply access to provider publication vintages.
 
 ## Initial indicators
 
 Inflation, GDP growth, official exchange rate, exports, imports and agriculture value added. All initial World Bank series are annual and are identified by their World Bank indicator codes.
 
+## Database access and security
+
+The MEID Supabase project contains the seven operational Django tables. Row Level Security is enabled. The operational tables are not granted to the public `anon` or `authenticated` Data API roles and have no public policies. The intended access path is Django using a private server-side database credential; do not expose that credential to React or a browser.
+
 ## Deployment boundary
 
-No production database, credentials, scheduled workflow, object storage or frontend deployment is configured by this foundation. Configure secrets outside Git, apply migrations against PostgreSQL, and establish backups and durable raw storage before production use.
+The Supabase schema is provisioned and verified. Production runtime secrets, durable raw archive storage, backup policy, connection-pool configuration, scheduled ingestion, frontend and production monitoring are not configured by this foundation.
