@@ -97,6 +97,7 @@ class Command(BaseCommand):
                                 period_start=item.period_start,
                                 period_end=item.period_end,
                                 value=item.value,
+                                first_seen_at=started,
                                 retrieved_at=started,
                                 source_url=source_url,
                                 source_status=item.source_status,
