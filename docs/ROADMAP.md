@@ -6,19 +6,26 @@
 - [x] Establish Django/PostgreSQL project structure and core entities.
 - [x] Add health endpoint and local configuration template.
 - [x] Document architecture, data policy and phased delivery.
-- [x] Add an initial Django schema migration (runtime verification pending).
-- [ ] Configure production PostgreSQL, secrets, backups and durable raw archive.
+- [x] Add initial Django schema migrations and verify model/migration consistency in CI.
+- [x] Provision the seven operational tables in MEID Supabase PostgreSQL.
+- [x] Enable RLS and revoke Data API access from public client roles for backend-only operational tables.
+- [x] Configure environment-based PostgreSQL connection settings with SSL.
+- [ ] Configure production runtime secrets, durable raw archive, backups and connection pooling.
 
 ## Phase 2 — Initial data pipeline
 
-- [x] Implement World Bank Indicators API v2 client with pagination and retry handling.
-- [x] Parse annual values without inventing missing observations.
+- [x] Implement World Bank Indicators API v2 client with pagination, bounded retries and rate-limit handling.
+- [x] Parse annual values without filling missing periods or inventing values.
 - [x] Archive complete paginated JSON responses and compute SHA-256 hashes.
 - [x] Store source, indicator, series, observations and ingestion-run metadata.
 - [x] Record changed values in an observation revision table.
-- [x] Add automated tests for parser, null handling, duplicate periods, pagination and invalid responses.
-- [ ] Run a live integration against the provider and inspect the resulting data in PostgreSQL.
-- [ ] Add dataset-specific publication/vintage timestamps and formal plausibility thresholds.
+- [x] Reconstruct observation values as known at a past retrieval timestamp.
+- [x] Track first-seen, provider-updated and retrieval timestamps separately.
+- [x] Persist response-quality warnings and rejected-row counts.
+- [x] Add parser, HTTP-client, revision and database-backed ingestion-command tests.
+- [x] Run GitHub Actions checks for compilation, migration consistency, migrations, tests and Django system checks.
+- [ ] Run a live World Bank-to-Supabase ingestion using the deployed Django runtime and durable archive.
+- [ ] Confirm dataset-specific publication/vintage timestamps and formal plausibility thresholds for each selected series.
 
 ## Phase 3 — Primary Malawi sources
 
