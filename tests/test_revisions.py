@@ -33,6 +33,7 @@ def test_observation_value_can_be_reconstructed_as_of_a_past_timestamp():
         period_start=date(2022, 1, 1),
         period_end=date(2022, 12, 31),
         value=Decimal("3"),
+        first_seen_at=datetime(2023, 1, 1, tzinfo=timezone.utc),
         retrieved_at=second_seen + timedelta(days=1),
         source_url="https://example.com/data",
         raw_payload_hash="a" * 64,
@@ -52,6 +53,7 @@ def test_observation_value_can_be_reconstructed_as_of_a_past_timestamp():
         raw_payload_hash="c" * 64,
     )
 
+    assert observation.value_as_of(datetime(2022, 12, 31, tzinfo=timezone.utc)) is None
     assert observation.value_as_of(first_seen - timedelta(seconds=1)) == Decimal("1")
     assert observation.value_as_of(first_seen) == Decimal("2")
     assert observation.value_as_of(second_seen - timedelta(seconds=1)) == Decimal("2")
