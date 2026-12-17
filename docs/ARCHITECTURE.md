@@ -34,3 +34,7 @@ The MEID Supabase project contains the seven operational Django tables. Row Leve
 ## Deployment boundary
 
 The Supabase schema is provisioned and verified. Production runtime secrets, durable raw archive storage, backup policy, connection-pool configuration, scheduled ingestion, frontend and production monitoring are not configured by this foundation.
+
+## Raw source archive
+
+Raw provider responses are written to the configured local `RAW_DATA_DIR` before parsing. When the optional Cloudflare R2 configuration is present, the ingestion commands upload each raw file to a private R2 bucket using its SHA-256 digest in object metadata, then verify the uploaded object size and digest metadata before recording the `s3://` archive URI. The object key includes the source and immutable timestamp/hash-based filename. If R2 is not configured, local archive paths remain in use and GitHub Actions artifacts provide temporary retention only. R2 object storage is not a substitute for independent PostgreSQL backups.
