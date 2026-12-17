@@ -33,6 +33,9 @@ def archive_raw_file(path: str | Path, source_key: str, sha256: str) -> str:
         raise FileNotFoundError(f"Raw archive file does not exist: {file_path}")
     if len(sha256) != 64 or any(character not in "0123456789abcdef" for character in sha256.lower()):
         raise ValueError("sha256 must be a 64-character hexadecimal digest")
+    local_hash = hashlib.sha256(file_path.read_bytes()).hexdigest()
+    if local_hash != sha256.lower():
+        raise ValueError("provided SHA-256 does not match the local raw file")
 
     safe_source_key = "/".join(part for part in source_key.strip("/").split("/") if part)
     if not safe_source_key or any(part in {".", ".."} for part in safe_source_key.split("/")):
