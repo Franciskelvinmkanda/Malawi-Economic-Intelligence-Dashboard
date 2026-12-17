@@ -29,6 +29,10 @@ jobs:
       DJANGO_SECRET_KEY: ${{ secrets.MEID_DJANGO_SECRET_KEY }}
       DATABASE_URL: ${{ secrets.MEID_DATABASE_URL }}
       RAW_DATA_DIR: var/raw
+      WORLD_BANK_TIMEOUT_SECONDS: "60"
+      WORLD_BANK_MAX_RETRIES: "5"
+      WORLD_BANK_BACKOFF_SECONDS: "2"
+      WORLD_BANK_MAX_BACKOFF_SECONDS: "60"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

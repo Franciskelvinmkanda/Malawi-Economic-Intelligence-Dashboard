@@ -142,3 +142,59 @@ def test_client_accepts_empty_provider_response_with_zero_pages():
     assert client.fetch_indicator("MWI", "FP.CPI.TOTL.ZG") == []
     assert len(client.response_pages) == 1
 
+
+
+def test_client_retries_gateway_errors_with_capped_exponential_backoff(monkeypatch):
+    class GatewaySession:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, *args, **kwargs):
+            self.calls += 1
+            if self.calls <= 2:
+                return FakeResponse({}, status_code=502)
+            return FakeResponse([{"pages": 1}, [{"date": "2024", "value": 4}]])
+
+    delays = []
+    session = GatewaySession()
+    monkeypatch.setattr("core.services.world_bank.time.sleep", delays.append)
+    client = WorldBankClient(
+        session=session,
+        max_retries=3,
+        backoff_seconds=2,
+        max_backoff_seconds=3,
+    )
+    rows = client.fetch_indicator("MWI", "FP.CPI.TOTL.ZG")
+
+    assert len(rows) == 1
+    assert session.calls == 3
+    assert delays == [2, 3]
+
+
+def test_client_honours_retry_after_http_date(monkeypatch):
+    from email.utils import format_datetime
+
+    class DateRetrySession:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, *args, **kwargs):
+            self.calls += 1
+            if self.calls == 1:
+                retry_at = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+                return FakeResponse({}, status_code=503, headers={"Retry-After": format_datetime(retry_at)})
+            return FakeResponse([{"pages": 1}, [{"date": "2024", "value": 4}]])
+
+    delays = []
+    monkeypatch.setattr("core.services.world_bank.time.sleep", delays.append)
+    monkeypatch.setattr("core.services.world_bank.datetime", type("FixedDateTime", (datetime,), {
+        "now": classmethod(lambda cls, tz=None: datetime(2026, 12, 17, 11, 59, tzinfo=timezone.utc))
+    }))
+    session = DateRetrySession()
+    rows = WorldBankClient(session=session, max_retries=2, max_backoff_seconds=90).fetch_indicator(
+        "MWI", "FP.CPI.TOTL.ZG"
+    )
+
+    assert len(rows) == 1
+    assert session.calls == 2
+    assert delays == [60.0]
