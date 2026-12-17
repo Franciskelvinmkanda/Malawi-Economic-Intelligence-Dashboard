@@ -37,4 +37,4 @@ Negative trade balance values represent a deficit. The connector preserves provi
 - It does not derive MWK values by applying an exchange rate to USD figures.
 - It does not infer a publication timestamp; retrieval time is recorded separately.
 - Source remains under review pending reuse/redistribution terms.
-- First live run must be inspected before treating the connector as operational.
+- Live validation completed on 17 December 2026. The official archive selected the October 2026 report; 13 monthly periods × 3 series = 39 observations were inserted into Supabase. October 2026 values were verified as exports US$149.0m, imports US$387.9m and trade balance -US$238.9m, all marked provisional. The quality check passed.
