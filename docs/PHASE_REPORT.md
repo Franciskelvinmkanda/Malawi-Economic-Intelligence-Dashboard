@@ -56,7 +56,7 @@ Verification:
 
 ## Phase 3 — RBM daily exchange rates
 
-**Implementation added on branch; CI and live ingestion are pending.**
+**Code merged to main; automated CI passed; live RBM ingestion is pending.**
 
 - Official publisher selected: RBM Major Rates page. IMF metadata independently confirms daily RBM publication.
 - Added a parser for the dated HTML table and a Django command that stores buying, middle and selling as separate daily series.
@@ -64,3 +64,7 @@ Verification:
 - The page does not expose a publication timestamp in the inspected data; the connector leaves `source_published_at` null.
 - Source remains under review for reuse/redistribution terms. The publisher identity is verified, but a formal machine API contract has not been established.
 - New tests cover parsing, invalid tables, duplicate currencies, retry behaviour, persistence, idempotency and revisions.
+- PR #3 merged as commit `e7ee54efb4431fd11a4f2579befb8a5e549f019f`.
+- GitHub Actions CI passed: **18 tests passed**, Python compilation, migration consistency, SQLite migrations and Django system checks all succeeded.
+- PR #4 added a narrow main-branch push trigger for RBM connector/workflow changes and was merged as `181fe466616d778daa36e15c4e53af3d699fab60`.
+- A live run has not yet been confirmed. Supabase still shows six failed World Bank ingestion runs and zero observations; no RBM ingestion run has been recorded.
