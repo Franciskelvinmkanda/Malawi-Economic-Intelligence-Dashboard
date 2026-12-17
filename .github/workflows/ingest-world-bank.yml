@@ -48,10 +48,14 @@ jobs:
         run: python manage.py migrate --noinput
       - name: Run World Bank ingestion
         shell: bash
+        env:
+          START_YEAR: ${{ inputs.start_year }}
+          END_YEAR: ${{ inputs.end_year }}
+          INDICATOR: ${{ inputs.indicator }}
         run: |
-          args=(--start-year "${{ inputs.start_year }}" --end-year "${{ inputs.end_year }}")
-          if [ -n "${{ inputs.indicator }}" ]; then
-            args+=(--indicator "${{ inputs.indicator }}")
+          args=(--start-year "$START_YEAR" --end-year "$END_YEAR")
+          if [ -n "$INDICATOR" ]; then
+            args+=(--indicator "$INDICATOR")
           fi
           python manage.py ingest_world_bank "${args[@]}"
       - name: Archive raw provider responses
