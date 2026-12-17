@@ -1,3 +1,5 @@
+import json
+
 from django.db import OperationalError
 from django.test import RequestFactory
 
@@ -8,8 +10,8 @@ def test_health_returns_ok_when_database_is_available(monkeypatch):
     monkeypatch.setattr("core.views.connection.ensure_connection", lambda: None)
     response = health(RequestFactory().get("/api/health/"))
     assert response.status_code == 200
-    assert response.json()["status"] == "ok"
-    assert response.json()["database"] == "connected"
+    assert json.loads(response.content)["status"] == "ok"
+    assert json.loads(response.content)["database"] == "connected"
 
 
 def test_health_returns_service_unavailable_when_database_is_down(monkeypatch):
