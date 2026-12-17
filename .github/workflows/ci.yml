@@ -1,0 +1,40 @@
+name: Backend checks
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - phase-1-2-foundation-data-pipeline
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: ci-only-secret-not-for-deployment
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Compile Python files
+        run: python -m compileall -q config core manage.py tests
+      - name: Check Django model and migration consistency
+        run: python manage.py makemigrations --check --dry-run
+      - name: Apply migrations to the CI SQLite database
+        run: python manage.py migrate --noinput
+      - name: Run automated tests with strict markers
+        run: python -m pytest -q --strict-markers
+      - name: Run Django system checks
+        run: python manage.py check
