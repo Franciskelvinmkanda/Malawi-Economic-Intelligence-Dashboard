@@ -132,3 +132,13 @@ def test_client_does_not_retry_non_transient_client_errors(monkeypatch):
     with pytest.raises(requests.HTTPError):
         WorldBankClient(session=session).fetch_indicator("MWI", "missing")
     assert session.calls == 1
+
+def test_client_accepts_empty_provider_response_with_zero_pages():
+    class EmptySession:
+        def get(self, *args, **kwargs):
+            return FakeResponse([{"pages": 0}, []])
+
+    client = WorldBankClient(session=EmptySession())
+    assert client.fetch_indicator("MWI", "FP.CPI.TOTL.ZG") == []
+    assert len(client.response_pages) == 1
+
