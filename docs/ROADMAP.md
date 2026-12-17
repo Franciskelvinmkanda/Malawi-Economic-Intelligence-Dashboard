@@ -29,9 +29,14 @@
 
 ## Phase 3 — Primary Malawi sources
 
-- RBM and NSO source discovery and per-dataset approval.
-- Add source-specific importers for accessible APIs, files and official publications.
-- Add frequency-aware monthly/quarterly series only where the provider actually publishes them.
+- [x] Audit official RBM, NSO and Ministry of Finance entry points and record unresolved verification work.
+- [x] Implement RBM official daily exchange-rate HTML parser and Django ingestion command.
+- [x] Preserve RBM buying, middle and selling values as separate daily series with date, retrieval time, source URL and raw SHA-256.
+- [x] Add same-date idempotency and revision records.
+- [x] Add scheduled weekday RBM ingestion workflow.
+- [ ] Pass CI and verify live RBM-to-Supabase ingestion.
+- [ ] Review RBM reuse/redistribution terms before public redistribution.
+- [ ] Implement RBM monthly inflation and NSO/Ministry datasets.
 
 ## Phase 4 — API and dashboard
 
