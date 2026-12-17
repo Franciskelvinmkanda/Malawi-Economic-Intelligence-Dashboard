@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 from core.models import DataQualityCheck, Indicator, IngestionRun, Observation, ObservationRevision, Series, Source
+from core.services.archive import archive_raw_file
 from core.services.rbm_exchange_rates import RBMExchangeRatesClient, RBM_URL, parse_rbm_exchange_rates
 
 RATE_TYPES = ("buying", "middle", "selling")
@@ -23,6 +24,9 @@ class Command(BaseCommand):
             })
         started = timezone.now()
         run = IngestionRun.objects.create(source=source, started_at=started)
+        archive_location = ""
+        raw_path = None
+        digest = ""
         try:
             html, raw = RBMExchangeRatesClient(timeout=options["timeout"]).fetch_latest()
             digest = hashlib.sha256(raw).hexdigest()
@@ -30,6 +34,7 @@ class Command(BaseCommand):
             raw_dir.mkdir(parents=True, exist_ok=True)
             raw_path = raw_dir / f"{started:%Y%m%dT%H%M%SZ}-{digest[:12]}.html"
             raw_path.write_bytes(raw)
+            archive_location = archive_raw_file(raw_path, "rbm/exchange-rates", digest)
             parsed = parse_rbm_exchange_rates(html)
             inserted = revised = 0
             with transaction.atomic():
@@ -67,7 +72,7 @@ class Command(BaseCommand):
                 finished = timezone.now()
                 run.status, run.finished_at = IngestionRun.Status.SUCCESS, finished
                 run.records_received, run.records_inserted, run.records_revised = len(parsed.rates)*3, inserted, revised
-                run.raw_archive_path, run.raw_payload_hash = str(raw_path), digest
+                run.raw_archive_path, run.raw_payload_hash = archive_location, digest
                 run.save()
                 DataQualityCheck.objects.create(run=run, check_name="rbm_exchange_rate_table_valid",
                     status=DataQualityCheck.Status.PASS,
@@ -79,5 +84,7 @@ class Command(BaseCommand):
                 f"{inserted} inserted, {revised} revised."))
         except Exception as exc:
             run.status, run.finished_at, run.error_message = IngestionRun.Status.FAILED, timezone.now(), str(exc)[:4000]
-            run.save(update_fields=["status","finished_at","error_message"])
+            run.raw_archive_path = archive_location or (str(raw_path) if raw_path and raw_path.exists() else "")
+            run.raw_payload_hash = digest
+            run.save(update_fields=["status","finished_at","error_message","raw_archive_path","raw_payload_hash"])
             raise CommandError(str(exc)) from exc

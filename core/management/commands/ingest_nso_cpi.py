@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from core.services.archive import archive_raw_file
 from core.models import (
     DataQualityCheck, Indicator, IngestionRun, Observation,
     ObservationRevision, Series, Source,
@@ -37,6 +38,9 @@ class Command(BaseCommand):
         )
         started = timezone.now()
         run = IngestionRun.objects.create(source=source, started_at=started)
+        archive_location = ""
+        raw_path = None
+        digest = ""
         try:
             report_url, html, raw = NSOCPIClient(timeout=options["timeout"]).fetch_latest_report()
             parsed = parse_nso_cpi_report(html)
@@ -45,6 +49,7 @@ class Command(BaseCommand):
             raw_dir.mkdir(parents=True, exist_ok=True)
             raw_path = raw_dir / f"{started:%Y%m%dT%H%M%SZ}-{digest[:12]}.html"
             raw_path.write_bytes(raw)
+            archive_location = archive_raw_file(raw_path, "nso/cpi", digest)
 
             inserted = revised = 0
             with transaction.atomic():
@@ -94,7 +99,7 @@ class Command(BaseCommand):
                 run.records_received = len(parsed.observations) * len(INDICATORS)
                 run.records_inserted = inserted
                 run.records_revised = revised
-                run.raw_archive_path = str(raw_path)
+                run.raw_archive_path = archive_location
                 run.raw_payload_hash = digest
                 run.save()
                 DataQualityCheck.objects.create(
@@ -119,5 +124,7 @@ class Command(BaseCommand):
             run.status = IngestionRun.Status.FAILED
             run.finished_at = timezone.now()
             run.error_message = str(exc)[:4000]
-            run.save(update_fields=["status", "finished_at", "error_message"])
+            run.raw_archive_path = archive_location or (str(raw_path) if raw_path and raw_path.exists() else "")
+            run.raw_payload_hash = digest
+            run.save(update_fields=["status", "finished_at", "error_message", "raw_archive_path", "raw_payload_hash"])
             raise CommandError(str(exc)) from exc
