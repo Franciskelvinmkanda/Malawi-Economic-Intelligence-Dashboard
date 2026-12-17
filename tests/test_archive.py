@@ -1,3 +1,4 @@
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 import sys
@@ -30,6 +31,9 @@ def test_archive_uploads_to_r2_and_verifies_size_and_hash(tmp_path, monkeypatch)
                 "ContentLength": Path(calls["filename"]).stat().st_size,
                 "Metadata": calls["metadata"],
             }
+
+        def get_object(self, Bucket, Key):
+            return {"Body": BytesIO(Path(calls["filename"]).read_bytes())}
 
     monkeypatch.setenv("R2_BUCKET", "meid-raw")
     monkeypatch.setenv("R2_ACCOUNT_ID", "account123")
@@ -67,6 +71,9 @@ def test_archive_rejects_hash_mismatch(tmp_path, monkeypatch):
 
         def head_object(self, Bucket, Key):
             return {"ContentLength": raw_file.stat().st_size, "Metadata": {"sha256": "c" * 64}}
+
+        def get_object(self, Bucket, Key):
+            return {"Body": BytesIO(raw_file.read_bytes())}
 
     monkeypatch.setenv("R2_BUCKET", "meid-raw")
     monkeypatch.setenv("R2_ACCOUNT_ID", "account123")
