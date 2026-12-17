@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone as django_timezone
 
 from core.models import DataQualityCheck, Indicator, IngestionRun, Observation, ObservationRevision, Series, Source
+from core.services.archive import archive_raw_file
 from core.services.world_bank import WorldBankClient, canonical_json_bytes, parse_world_bank_response
 
 # Observation.value is a DecimalField(max_digits=30, decimal_places=10).
@@ -72,6 +73,9 @@ class Command(BaseCommand):
         for code, name, category, description, unit in selected:
             started = django_timezone.now()
             run = IngestionRun.objects.create(source=source, started_at=started)
+            archive_location = ""
+            raw_path = None
+            digest = ""
             try:
                 records = client.fetch_indicator("MWI", code)
                 raw_bytes = canonical_json_bytes({"pages": client.response_pages})
@@ -81,6 +85,7 @@ class Command(BaseCommand):
                 raw_dir.mkdir(parents=True, exist_ok=True)
                 raw_path = raw_dir / f"{started:%Y%m%dT%H%M%SZ}-{parsed.raw_hash[:12]}.json"
                 raw_path.write_bytes(raw_bytes)
+                archive_location = archive_raw_file(raw_path, f"world-bank/{code}", parsed.raw_hash)
 
                 indicator, _ = Indicator.objects.get_or_create(
                     code=code,
@@ -160,7 +165,7 @@ class Command(BaseCommand):
                     run.records_received = len(records)
                     run.records_inserted = inserted
                     run.records_revised = revised
-                    run.raw_archive_path = str(raw_path)
+                    run.raw_archive_path = archive_location
                     run.raw_payload_hash = parsed.raw_hash
                     run.provider_updated_at = client.provider_updated_at
                     run.save()
@@ -208,9 +213,23 @@ class Command(BaseCommand):
                     partial_dir.mkdir(parents=True, exist_ok=True)
                     partial_path = partial_dir / f"{started:%Y%m%dT%H%M%SZ}-{partial_hash[:12]}-partial.json"
                     partial_path.write_bytes(partial_bytes)
-                    run.raw_archive_path = str(partial_path)
+                    try:
+                        run.raw_archive_path = archive_raw_file(
+                            partial_path, f"world-bank/{code}/partial", partial_hash
+                        )
+                    except Exception as archive_exc:
+                        run.raw_archive_path = str(partial_path)
+                        self.stderr.write(self.style.ERROR(
+                            f"{code}: partial R2 archive failed: {archive_exc}"
+                        ))
                     run.raw_payload_hash = partial_hash
                     run.provider_updated_at = client.provider_updated_at
+                elif archive_location:
+                    run.raw_archive_path = archive_location
+                    run.raw_payload_hash = digest
+                elif raw_path and raw_path.exists():
+                    run.raw_archive_path = str(raw_path)
+                    run.raw_payload_hash = digest
                 run.status = IngestionRun.Status.FAILED
                 run.finished_at = django_timezone.now()
                 run.error_message = str(exc)[:4000]
