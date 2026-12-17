@@ -1,6 +1,7 @@
 """Optional durable raw-response archive backed by Cloudflare R2 (S3-compatible)."""
 from __future__ import annotations
 
+import hashlib
 import os
 from pathlib import Path
 
@@ -33,6 +34,10 @@ def archive_raw_file(path: str | Path, source_key: str, sha256: str) -> str:
     if len(sha256) != 64 or any(character not in "0123456789abcdef" for character in sha256.lower()):
         raise ValueError("sha256 must be a 64-character hexadecimal digest")
 
+    safe_source_key = "/".join(part for part in source_key.strip("/").split("/") if part)
+    if not safe_source_key or any(part in {".", ".."} for part in safe_source_key.split("/")):
+        raise ValueError("source_key must be a non-empty relative object-key path")
+
     try:
         import boto3
     except ImportError as exc:
@@ -45,9 +50,6 @@ def archive_raw_file(path: str | Path, source_key: str, sha256: str) -> str:
         aws_secret_access_key=secret_access_key,
         region_name="auto",
     )
-    safe_source_key = "/".join(part for part in source_key.strip("/").split("/") if part)
-    if not safe_source_key or any(part in {".", ".."} for part in safe_source_key.split("/")):
-        raise ValueError("source_key must be a non-empty relative object-key path")
 
     object_key = f"meid/raw/{safe_source_key}/{file_path.name}"
     client.upload_file(
@@ -62,5 +64,16 @@ def archive_raw_file(path: str | Path, source_key: str, sha256: str) -> str:
     stored_hash = (metadata.get("Metadata") or {}).get("sha256", "").lower()
     if stored_hash != sha256.lower():
         raise RuntimeError("R2 archive verification failed: SHA-256 metadata does not match")
+
+    response = client.get_object(Bucket=bucket, Key=object_key)
+    body = response["Body"]
+    try:
+        downloaded_hash = hashlib.sha256(body.read()).hexdigest()
+    finally:
+        close = getattr(body, "close", None)
+        if close:
+            close()
+    if downloaded_hash != sha256.lower():
+        raise RuntimeError("R2 archive verification failed: downloaded object SHA-256 does not match")
 
     return f"s3://{bucket}/{object_key}"
