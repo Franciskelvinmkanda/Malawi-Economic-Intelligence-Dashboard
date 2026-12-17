@@ -11,13 +11,13 @@ Implemented:
 - Health endpoint and environment template.
 - Architecture, data policy, roadmap and project documentation.
 - Seven operational tables provisioned in the MEID Supabase project.
-- RLS enabled on operational tables; public `anon` and `authenticated` roles have no table grants or policies. Django is expected to connect through a private server-side database credential.
+- RLS enabled on operational tables; public `anon` and `authenticated` roles have no table grants or policies. Default privileges for future owner-created tables, sequences and functions are also restricted. Django is expected to connect through a private server-side database credential.
 
 Verification:
 - The earlier GitHub Actions run confirmed Python compilation, `makemigrations --check --dry-run`, SQLite migration application, automated tests and Django system checks. The first-seen timestamp migration and its additional regression coverage were added after that run; rerun the CI workflow on the current draft PR before merging.
 - Supabase table inspection confirmed all seven operational tables, expected columns, primary keys and foreign-key relationships.
 - The initial World Bank catalogue is seeded in Supabase: one source, six indicators and six annual series. The source remains under review pending dataset-specific methodology and reuse-term checks.
-- Supabase migration history confirms the initial schema migration, first-seen timestamp migration and access-hardening migration were applied.
+- Five versioned Supabase SQL migrations are tracked in the repository and applied to the project, covering the initial schema, first-seen timestamp, catalogue seed, event-function access and restrictive default privileges.
 - Security advisors no longer report publicly executable security-definer functions. The eight RLS-without-policy informational findings are expected for the private backend-only operational tables; public client roles have no table grants.
 
 Outstanding operational work:
