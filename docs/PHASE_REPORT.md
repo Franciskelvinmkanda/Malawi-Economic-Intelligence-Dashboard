@@ -14,7 +14,7 @@ Implemented:
 - RLS enabled on operational tables; public `anon` and `authenticated` roles have no table grants or policies. Default privileges for future owner-created tables, sequences and functions are also restricted. Django is expected to connect through a private server-side database credential.
 
 Verification:
-- The earlier GitHub Actions run confirmed Python compilation, `makemigrations --check --dry-run`, SQLite migration application, automated tests and Django system checks. The first-seen timestamp migration and its additional regression coverage were added after that run; rerun the CI workflow on the current draft PR before merging.
+- The latest GitHub Actions run at `aec35090846297c2d73933a38b48f2d6d8b30452` passed: Python compilation, `makemigrations --check --dry-run`, SQLite migration application, **13 tests passed**, and Django system checks reported no issues.
 - Supabase table inspection confirmed all seven operational tables, expected columns, primary keys and foreign-key relationships.
 - The initial World Bank catalogue is seeded in Supabase: one source, six indicators and six annual series. The source remains under review pending dataset-specific methodology and reuse-term checks.
 - Five versioned Supabase SQL migrations are tracked in the repository and applied to the project, covering the initial schema, first-seen timestamp, catalogue seed, event-function access and restrictive default privileges.
