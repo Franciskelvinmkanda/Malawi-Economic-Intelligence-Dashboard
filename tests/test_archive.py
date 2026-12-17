@@ -1,4 +1,5 @@
 from io import BytesIO
+import hashlib
 from pathlib import Path
 from types import SimpleNamespace
 import sys
@@ -19,7 +20,7 @@ def test_archive_uses_local_path_when_r2_is_not_configured(tmp_path, monkeypatch
 def test_archive_uploads_to_r2_and_verifies_size_and_hash(tmp_path, monkeypatch):
     raw_file = tmp_path / "response.json"
     raw_file.write_text('{"ok":true}', encoding="utf-8")
-    digest = "a" * 64
+    digest = hashlib.sha256(raw_file.read_bytes()).hexdigest()
     calls = {}
 
     class FakeS3:
@@ -58,7 +59,7 @@ def test_archive_fails_closed_when_bucket_is_set_but_credentials_are_missing(tmp
     monkeypatch.setenv("R2_SECRET_ACCESS_KEY", "")
 
     with pytest.raises(RuntimeError, match="required R2 configuration is missing"):
-        archive_raw_file(raw_file, "nso/cpi", "b" * 64)
+        archive_raw_file(raw_file, "nso/cpi", hashlib.sha256(raw_file.read_bytes()).hexdigest())
 
 
 def test_archive_rejects_hash_mismatch(tmp_path, monkeypatch):
@@ -83,3 +84,15 @@ def test_archive_rejects_hash_mismatch(tmp_path, monkeypatch):
 
     with pytest.raises(RuntimeError, match="SHA-256 metadata does not match"):
         archive_raw_file(raw_file, "nso/cpi", "b" * 64)
+
+
+def test_archive_rejects_a_hash_that_does_not_match_the_local_file(tmp_path, monkeypatch):
+    raw_file = tmp_path / "response.json"
+    raw_file.write_text("raw", encoding="utf-8")
+    monkeypatch.setenv("R2_BUCKET", "meid-raw")
+    monkeypatch.setenv("R2_ACCOUNT_ID", "account123")
+    monkeypatch.setenv("R2_ACCESS_KEY_ID", "access")
+    monkeypatch.setenv("R2_SECRET_ACCESS_KEY", "secret")
+
+    with pytest.raises(ValueError, match="does not match the local raw file"):
+        archive_raw_file(raw_file, "nso/cpi", "d" * 64)
