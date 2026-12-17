@@ -29,7 +29,7 @@ Inflation, GDP growth, official exchange rate, exports, imports and agriculture 
 
 ## Database access and security
 
-The MEID Supabase project contains the seven operational Django tables. Row Level Security is enabled. The operational tables are not granted to the public `anon` or `authenticated` Data API roles and have no public policies. The intended access path is Django using a private server-side database credential; do not expose that credential to React or a browser.
+The MEID Supabase project contains the seven operational Django tables. Row Level Security is enabled. The operational tables are not granted to the public `anon` or `authenticated` Data API roles and have no public policies. Default privileges for future tables, sequences and functions created by the PostgreSQL owner are also restricted for public client roles. The intended access path is Django using a private server-side database credential; do not expose that credential to React or a browser.
 
 ## Deployment boundary
 
