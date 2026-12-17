@@ -18,7 +18,7 @@ RBM official rates are MWK per unit of foreign currency. Buying, middle and sell
 
 | Dataset | Official entry point | Frequency | Status |
 |---|---|---|---|
-| CPI and price statistics | https://www.nsomalawi.mw/ | Monthly publications where issued | Publisher identified; dataset-specific file/API, historical coverage and reuse terms need verification |
+| CPI and price statistics | https://nsomalawi.mw/report-type/consumer-price-index/ | Monthly; official report archive | Publisher verified; NSO monthly headline/food/non-food YoY connector implemented; reuse terms under review |
 | Trade statistics | https://www.nsomalawi.mw/ | Periodic | Publication calendar and formats need verification |
 | GDP / national accounts | https://www.nsomalawi.mw/ | Quarterly or annual by series | Verify each dataset's actual frequency |
 | Agriculture statistics | https://www.nsomalawi.mw/ | Survey / periodic | Verify coverage and frequency |
@@ -37,3 +37,6 @@ On 17 December 2026 the official page returned a publication date of 17 December
 ## Feed selection and safeguards
 
 Use the RBM Major Rates page as the source of record. Do not use third-party republishers as the authoritative source. Do not combine central-bank official rates with commercial-bank, bureau or market quotes. A fallback source must have its own source and series. Review RBM reuse/redistribution terms before public redistribution.
+
+
+The NSO CPI source audit and initial connector design are documented in `docs/NSO_CPI_SOURCE_AUDIT.md`. The latest report inspected is November 2026, issued 15 December 2026. Its reported headline year-on-year inflation is 18.1%, food 12.9%, non-food 27.1%, national month-on-month inflation 1.8%, and CPI index 312.2 (December 2021=100). These are source-published figures, not inferred or forecast values.
