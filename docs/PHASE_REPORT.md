@@ -144,4 +144,4 @@ Neon is the selected PostgreSQL host going forward. The current live database re
 
 ## Raw data retention decision — 17 December 2026
 
-Cloudflare R2 integration was removed from the application. Ingestion commands continue to write local raw files and verify their SHA-256 digest. GitHub Actions retains run artifacts for 90 days only. A durable raw archive and independent PostgreSQL backup/restore process remain future operational requirements and should be selected only after cost and restore testing.
+The paid object-storage integration was removed from the application. Ingestion commands continue to write local raw files and verify their SHA-256 digest. GitHub Actions retains run artifacts for 90 days only. A durable raw archive and independent PostgreSQL backup/restore process remain future operational requirements and should be selected only after cost and restore testing.
