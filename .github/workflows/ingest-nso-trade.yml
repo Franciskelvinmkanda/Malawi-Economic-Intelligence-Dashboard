@@ -27,6 +27,10 @@ jobs:
       DJANGO_SECRET_KEY: ${{ secrets.MEID_DJANGO_SECRET_KEY }}
       DATABASE_URL: ${{ secrets.MEID_DATABASE_URL }}
       RAW_DATA_DIR: var/raw
+      R2_ACCOUNT_ID: ${{ vars.MEID_R2_ACCOUNT_ID }}
+      R2_BUCKET: ${{ vars.MEID_R2_BUCKET }}
+      R2_ACCESS_KEY_ID: ${{ secrets.MEID_R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.MEID_R2_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Validate required secrets
