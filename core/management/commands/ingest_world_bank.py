@@ -213,13 +213,7 @@ class Command(BaseCommand):
                     partial_dir.mkdir(parents=True, exist_ok=True)
                     partial_path = partial_dir / f"{started:%Y%m%dT%H%M%SZ}-{partial_hash[:12]}-partial.json"
                     partial_path.write_bytes(partial_bytes)
-                    try:
-                        run.raw_archive_path = str(partial_path)
-                    except Exception as archive_exc:
-                        run.raw_archive_path = str(partial_path)
-                        self.stderr.write(self.style.ERROR(
-                            f"{code}: partial raw archive verification failed: {archive_exc}"
-                        ))
+                    run.raw_archive_path = str(partial_path)
                     run.raw_payload_hash = partial_hash
                     run.provider_updated_at = client.provider_updated_at
                 elif archive_location:
