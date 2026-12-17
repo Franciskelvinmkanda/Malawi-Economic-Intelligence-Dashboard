@@ -75,7 +75,7 @@ def test_client_discovers_and_fetches_latest_report():
 def test_command_persists_provisional_trade_series_and_revisions(monkeypatch, tmp_path):
     from django.core.management import call_command
     from core.models import Indicator, IngestionRun, Observation, ObservationRevision, Series
-    responses = [REPORT, REPORT.replace("<td>149.0</td>", "<td>150.0</td>")]
+    responses = [REPORT, REPORT.replace("<td>149.0</td>", "<td>150.0</td>").replace("<td>-238.9</td>", "<td>-237.9</td>")]
     def fake_fetch(self):
         body = responses.pop(0)
         return (
