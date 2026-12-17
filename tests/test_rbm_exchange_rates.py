@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest, requests
 from core.services.rbm_exchange_rates import RBMExchangeRatesClient, parse_rbm_exchange_rates
 
-HTML = """<html><h3>Exchange Rates 16-December-2026</h3><table>
+HTML = """<html><h4>Exchange Rates<span class="date pull-right" id="exhangeRateDate">16-December-2026 </span></h4><table>
 <tr><th>Currency</th><th>Buying</th><th>Middle</th><th>Selling</th></tr>
 <tr><td>USD</td><td>1717.0236</td><td>1734.0118</td><td>1751.0000</td></tr>
 <tr><td>EUR</td><td>1900.1133</td><td>1918.9130</td><td>1937.7126</td></tr></table></html>"""
