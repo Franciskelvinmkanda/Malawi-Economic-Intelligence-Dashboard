@@ -37,7 +37,9 @@
 - [x] Pass CI: 18 tests passed, compilation, migration consistency, SQLite migrations and Django system checks all passed.
 - [x] Verify live RBM-to-Supabase ingestion: 38 currencies, 114 daily observations (buying, middle and selling), publication date 17 December 2026.
 - [ ] Review RBM reuse/redistribution terms before public redistribution.
-- [ ] Implement RBM monthly inflation and NSO/Ministry datasets.
+- [x] Implement NSO monthly headline, food and non-food year-on-year CPI connector (PR #7; live validation pending).
+- [ ] Implement RBM monthly financial/inflation datasets and NSO trade/GDP/agriculture connectors.
+- [ ] Review RBM and NSO reuse/redistribution terms before public redistribution.
 
 ## Phase 4 — API and dashboard
 

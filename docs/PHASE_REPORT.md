@@ -81,3 +81,12 @@ Verification:
 - 1 successful ingestion run and 8 failed attempts retained for audit (6 World Bank upstream failures and 2 early RBM parser failures).
 - 1 passing RBM data-quality check and 0 warnings.
 - World Bank source has no observations yet. RBM reuse/redistribution terms, durable raw archive, independent backups, production connection pooling, and NSO/Ministry connectors remain outstanding.
+
+
+## Phase 3 — NSO monthly CPI connector (in progress)
+
+- Official NSO CPI archive and November 2026 report verified.
+- Added a connector to discover the latest dated official report, parse monthly headline, food and non-food year-on-year inflation observations, archive raw HTML and hash it.
+- Added monthly series, idempotent persistence, revision history, provenance, quality check, retry logic, automated tests and a twice-monthly workflow.
+- Publication timestamp is not inferred; source remains under review pending reuse/redistribution terms.
+- PR #7 is open. CI and live NSO-to-Supabase ingestion are pending. Do not treat this connector as operational until the live report layout is validated and database counts are verified.
