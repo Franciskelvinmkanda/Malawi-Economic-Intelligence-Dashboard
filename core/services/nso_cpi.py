@@ -181,6 +181,7 @@ class NSOCPIClient:
                 response = self.session.get(url, timeout=self.timeout, headers={
                     "User-Agent": "MEID-data-ingestion/1.0 (+https://github.com/Naive16/Malawi-Economic-Intelligence-Dashboard)",
                     "Accept": "text/html,application/xhtml+xml",
+                    "Accept-Language": "en",
                     "Cache-Control": "no-cache",
                 })
                 response.raise_for_status()
