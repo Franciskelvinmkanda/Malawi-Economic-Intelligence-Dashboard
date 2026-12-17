@@ -18,6 +18,7 @@ INDICATORS = [
     ("NV.AGR.TOTL.ZS", "Agriculture, forestry, and fishing, value added (% of GDP)", "agriculture", "Agriculture value added as a percentage of GDP", "% of GDP"),
 ]
 
+
 class Command(BaseCommand):
     help = "Ingest Malawi annual indicators from the World Bank Indicators API v2."
 
@@ -27,17 +28,31 @@ class Command(BaseCommand):
         parser.add_argument("--end-year", type=int, default=datetime.now(timezone.utc).year)
 
     def handle(self, *args, **options):
-        selected = [item for item in INDICATORS if not options["indicators"] or item[0] in options["indicators"]]
-        if options["indicators"] and len(selected) != len(set(options["indicators"])):
+        requested = options["indicators"] or []
+        selected = [item for item in INDICATORS if not requested or item[0] in requested]
+        if requested and len(selected) != len(set(requested)):
             raise CommandError("One or more requested indicator codes are not in the approved initial catalogue.")
         if options["start_year"] > options["end_year"]:
             raise CommandError("--start-year must be less than or equal to --end-year.")
+
         source, _ = Source.objects.get_or_create(
             name="World Bank Indicators API",
-            defaults={"institution": "World Bank", "base_url": "https://api.worldbank.org/v2", "licence": "Verify per dataset", "terms_url": "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets", "status": Source.Status.APPROVED, "notes": "Cross-country historical macro context; not a substitute for primary Malawi releases."},
+            defaults={
+                "institution": "World Bank",
+                "base_url": "https://api.worldbank.org/v2",
+                "licence": "Verify per dataset",
+                "terms_url": "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets",
+                "status": Source.Status.APPROVED,
+                "notes": "Cross-country historical macro context; not a substitute for primary Malawi releases.",
+            },
         )
-        client = WorldBankClient(timeout=int(os.getenv("WORLD_BANK_TIMEOUT_SECONDS", "30")), per_page=int(os.getenv("WORLD_BANK_PER_PAGE", "1000")))
+        client = WorldBankClient(
+            timeout=int(os.getenv("WORLD_BANK_TIMEOUT_SECONDS", "30")),
+            per_page=int(os.getenv("WORLD_BANK_PER_PAGE", "1000")),
+            max_retries=int(os.getenv("WORLD_BANK_MAX_RETRIES", "3")),
+        )
         failures = []
+
         for code, name, category, description, unit in selected:
             started = django_timezone.now()
             run = IngestionRun.objects.create(source=source, started_at=started)
@@ -45,43 +60,123 @@ class Command(BaseCommand):
                 records = client.fetch_indicator("MWI", code)
                 raw_bytes = canonical_json_bytes({"pages": client.response_pages, "records": records})
                 parsed = parse_world_bank_response(records, raw_bytes)
+
                 raw_dir = Path(os.getenv("RAW_DATA_DIR", "var/raw")) / "world_bank" / code
                 raw_dir.mkdir(parents=True, exist_ok=True)
                 raw_path = raw_dir / f"{started:%Y%m%dT%H%M%SZ}-{parsed.raw_hash[:12]}.json"
                 raw_path.write_bytes(raw_bytes)
-                indicator, _ = Indicator.objects.get_or_create(code=code, defaults={"name": name, "category": category, "description": description, "unit": unit})
-                series, _ = Series.objects.get_or_create(indicator=indicator, source=source, country_code="MWI", frequency=Series.Frequency.ANNUAL, seasonal_adjustment="", defaults={"source_series_code": code})
+
+                indicator, _ = Indicator.objects.get_or_create(
+                    code=code,
+                    defaults={"name": name, "category": category, "description": description, "unit": unit},
+                )
+                series, _ = Series.objects.get_or_create(
+                    indicator=indicator,
+                    source=source,
+                    country_code="MWI",
+                    frequency=Series.Frequency.ANNUAL,
+                    seasonal_adjustment="",
+                    defaults={"source_series_code": code},
+                )
+
                 inserted = revised = 0
+                source_url = f"https://api.worldbank.org/v2/country/MWI/indicator/{code}?format=json"
                 with transaction.atomic():
                     for item in parsed.observations:
                         if item.period_start.year < options["start_year"] or item.period_start.year > options["end_year"]:
                             continue
-                        current = Observation.objects.select_for_update().filter(series=series, period_start=item.period_start, period_end=item.period_end).first()
+                        current = Observation.objects.select_for_update().filter(
+                            series=series,
+                            period_start=item.period_start,
+                            period_end=item.period_end,
+                        ).first()
+
                         if current is None:
-                            Observation.objects.create(series=series, period_start=item.period_start, period_end=item.period_end, value=item.value, retrieved_at=started, source_url=f"https://api.worldbank.org/v2/country/MWI/indicator/{code}?format=json", source_status=item.source_status, raw_payload_hash=parsed.raw_hash)
+                            Observation.objects.create(
+                                series=series,
+                                period_start=item.period_start,
+                                period_end=item.period_end,
+                                value=item.value,
+                                retrieved_at=started,
+                                source_url=source_url,
+                                source_status=item.source_status,
+                                raw_payload_hash=parsed.raw_hash,
+                            )
                             inserted += 1
-                        elif current.value != item.value:
-                            ObservationRevision.objects.create(observation=current, previous_value=current.value, revised_value=item.value, detected_at=started, raw_payload_hash=parsed.raw_hash, reason="World Bank API value changed between retrievals")
-                            current.value = item.value
-                            current.retrieved_at = started
-                            current.source_status = item.source_status
-                            current.raw_payload_hash = parsed.raw_hash
-                            current.save(update_fields=["value", "retrieved_at", "source_status", "raw_payload_hash"])
+                            continue
+
+                        if current.value != item.value:
+                            ObservationRevision.objects.create(
+                                observation=current,
+                                previous_value=current.value,
+                                revised_value=item.value,
+                                detected_at=started,
+                                source_published_at=None,
+                                raw_payload_hash=parsed.raw_hash,
+                                reason="World Bank API value changed between retrievals",
+                            )
                             revised += 1
-                    run.status = IngestionRun.Status.SUCCESS
-                    run.finished_at = django_timezone.now()
-                    run.records_received = len(parsed.observations)
+
+                        # Refresh provenance even when the numeric value is unchanged.
+                        current.value = item.value
+                        current.retrieved_at = started
+                        current.source_url = source_url
+                        current.source_status = item.source_status
+                        current.raw_payload_hash = parsed.raw_hash
+                        current.save(update_fields=[
+                            "value", "retrieved_at", "source_url", "source_status", "raw_payload_hash"
+                        ])
+
+                    quality_time = django_timezone.now()
+                    has_rejections = bool(parsed.rejected_period_rows or parsed.rejected_numeric_rows)
+                    no_observations = not parsed.observations
+                    run.status = (
+                        IngestionRun.Status.PARTIAL
+                        if has_rejections or no_observations
+                        else IngestionRun.Status.SUCCESS
+                    )
+                    run.finished_at = quality_time
+                    run.records_received = len(records)
                     run.records_inserted = inserted
                     run.records_revised = revised
                     run.raw_archive_path = str(raw_path)
                     run.raw_payload_hash = parsed.raw_hash
                     run.provider_updated_at = client.provider_updated_at
                     run.save()
+
+                    DataQualityCheck.objects.create(
+                        run=run,
+                        check_name="provider_response_has_observations",
+                        status=DataQualityCheck.Status.PASS if parsed.observations else DataQualityCheck.Status.WARNING,
+                        details={"parsed_observation_count": len(parsed.observations), "raw_record_count": len(records)},
+                        checked_at=quality_time,
+                    )
+                    if parsed.rejected_period_rows or parsed.rejected_numeric_rows:
+                        DataQualityCheck.objects.create(
+                            run=run,
+                            check_name="provider_rows_rejected",
+                            status=DataQualityCheck.Status.WARNING,
+                            details={
+                                "rejected_period_rows": parsed.rejected_period_rows,
+                                "rejected_numeric_rows": parsed.rejected_numeric_rows,
+                                "policy": "Rejected rows remain in the archived raw response and are not silently converted.",
+                            },
+                            checked_at=quality_time,
+                        )
                     null_count = sum(1 for observation in parsed.observations if observation.value is None)
-                    DataQualityCheck.objects.create(run=run, check_name="provider_response_has_observations", status=DataQualityCheck.Status.PASS if parsed.observations else DataQualityCheck.Status.WARNING, details={"observation_count": len(parsed.observations)}, checked_at=django_timezone.now())
                     if null_count:
-                        DataQualityCheck.objects.create(run=run, check_name="null_observations_present", status=DataQualityCheck.Status.WARNING, details={"null_count": null_count, "policy": "Retain nulls; never coerce them to zero."}, checked_at=django_timezone.now())
-                self.stdout.write(self.style.SUCCESS(f"{code}: received {len(parsed.observations)}, inserted {inserted}, revised {revised}"))
+                        DataQualityCheck.objects.create(
+                            run=run,
+                            check_name="null_observations_present",
+                            status=DataQualityCheck.Status.WARNING,
+                            details={"null_count": null_count, "policy": "Retain nulls; never coerce them to zero."},
+                            checked_at=quality_time,
+                        )
+
+                self.stdout.write(self.style.SUCCESS(
+                    f"{code}: raw {len(records)}, parsed {len(parsed.observations)}, "
+                    f"inserted {inserted}, revised {revised}, status {run.status}"
+                ))
             except Exception as exc:
                 run.status = IngestionRun.Status.FAILED
                 run.finished_at = django_timezone.now()
@@ -89,5 +184,6 @@ class Command(BaseCommand):
                 run.save(update_fields=["status", "finished_at", "error_message"])
                 failures.append(f"{code}: {exc}")
                 self.stderr.write(self.style.ERROR(f"{code}: {exc}"))
+
         if failures:
             raise CommandError("One or more indicators failed: " + "; ".join(failures))
