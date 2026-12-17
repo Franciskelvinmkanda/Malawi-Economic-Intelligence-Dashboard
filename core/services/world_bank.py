@@ -120,9 +120,10 @@ class WorldBankClient:
                 reported_pages = int(metadata.get("pages") or 1)
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"Invalid pagination metadata for {indicator_code}") from exc
-            if reported_pages < 1:
+            if reported_pages < 0:
                 raise ValueError(f"Invalid page count for {indicator_code}")
-            total_pages = reported_pages
+            # Some empty provider responses report zero pages; the current page is still archived.
+            total_pages = max(reported_pages, page)
             self.response_pages.append(payload)
             updated_at = self._parse_provider_timestamp(metadata.get("lastupdated"))
             if updated_at and (self.provider_updated_at is None or updated_at > self.provider_updated_at):
