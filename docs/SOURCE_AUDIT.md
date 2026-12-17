@@ -44,3 +44,43 @@ The NSO CPI source audit and initial connector design are documented in `docs/NS
 The NSO October 2026 International Merchandise Trade Statistics report publishes a monthly series from October 2025 to October 2026. It reports October exports of US$149.0 million, imports of US$387.9 million and trade balance of -US$238.9 million. Values are provisional; exports are FOB and imports are CIF. NSO states the underlying formal customs records are supplied by the Malawi Revenue Authority. This is a verified candidate for the next connector, not yet ingested.
 
 The NSO trade connector is merged and live-verified. It loaded 13 monthly periods (October 2025–October 2026) across exports, imports and trade balance: 39 observations. October 2026 values stored in Supabase are exports US$149.0m, imports US$387.9m and balance -US$238.9m, all marked provisional. One passing data-quality check confirms the reported figures reconcile within rounding tolerance.
+
+## Reuse and redistribution terms review
+
+This review distinguishes permission to access public information from permission to republish source material or redistribute datasets. The database source registry therefore remains `review` until the relevant dataset-level conditions are confirmed.
+
+### World Bank Indicators API
+
+The World Bank's current dataset terms state that World Bank-produced datasets are generally made available under CC BY 4.0 unless a dataset is labelled otherwise. The terms permit API use to facilitate access through another website or software application, subject to attribution and other conditions. However, the terms explicitly warn that some indicators contain third-party data and may have separate restrictions or require consent from the original provider.
+
+References:
+- https://www.worldbank.org/ext/en/legal/terms-conditions/datasets
+- https://datacatalog.worldbank.org/public-licenses
+- https://datacatalog.worldbank.org/faq
+
+MEID action: do not automatically assign CC BY 4.0 to every World Bank API series. Verify the source/metadata for each of the six selected WDI indicators, retain attribution and link to the applicable terms. The World Bank source remains under review until this indicator-level check is documented.
+
+### National Statistical Office
+
+The Malawi National Data Archive's terms distinguish open data, public-use files and licensed files. They restrict redistribution of non-open datasets without written NSO permission. That policy concerns the archive's studies and microdata; it should not be assumed to be the licence for aggregate CPI and trade bulletins. The public CPI and trade report pages inspected do not, by themselves, establish an explicit open-data licence for republication in MEID.
+
+References:
+- https://demo2.gov.mw/mnada/index.php/terms-of-use
+- https://nsomalawi.mw/report-type/consumer-price-index/
+- https://nsomalawi.mw/report-type/trade-balance/
+
+MEID action: keep both NSO sources under review. Request written clarification from NSO on republication of the aggregate monthly statistics, derived charts, archived report files and API access. Continue internal ingestion and validation, but do not expose downloadable source files or imply an open licence until confirmed.
+
+### Reserve Bank of Malawi
+
+The RBM Access to Information Manual says information seekers should use information according to the justification in their request and, where used in a document, provide the information holder a copy within five working days of publication. It also states that reproduction fees may apply. This is an access-to-information framework, not an explicit blanket licence for automated scraping or unrestricted online redistribution.
+
+References:
+- https://www.rbm.mw/Content/ati/Reserve%20Bank%20of%20Malawi%20Access%20to%20Information%20Manual.pdf
+- https://www.rbm.mw/Content/ati/ACCESS%20TO%20INFORMATION%20ACT%2C%202017.pdf
+
+MEID action: keep RBM under review and request written clarification on republication of the daily exchange-rate table, historical storage, charts and automated API-style access. The fact that the table is publicly viewable does not, by itself, settle redistribution rights.
+
+## Current decision
+
+All four sources remain under review in the live registry. This is intentional and prevents the read-only public API from exposing data before the relevant reuse conditions are confirmed. The dashboard can be developed against a controlled development environment, but a public release must preserve this source-approval gate.
