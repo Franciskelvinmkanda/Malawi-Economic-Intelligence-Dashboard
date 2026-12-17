@@ -43,8 +43,12 @@
 
 ## Phase 4 — API and dashboard
 
-- Read-only API endpoints, React interface, historical explorer and download tools.
-- Freshness badges, source/methodology panel, missing-data states and regional comparisons.
+- [x] Add versioned read-only Django API for approved sources, indicators, series, observations and latest values.
+- [x] Add filters, bounded pagination and source/period/frequency/provenance metadata.
+- [x] Enforce public source approval gate; under-review and rejected sources are not exposed.
+- [x] Add API tests for approval filtering, provenance, latest values and invalid query parameters.
+- [ ] Build React interface, historical explorer and download tools.
+- [ ] Add freshness badges, source/methodology panel, missing-data states and regional comparisons.
 
 ## Phase 5 — Operations and intelligence
 
