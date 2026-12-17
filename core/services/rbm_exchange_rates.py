@@ -68,7 +68,7 @@ def parse_rbm_exchange_rates(html: str) -> ParsedRBMRates:
     rate_date = None
     date_candidates = [parser.date_text, *parser.headings]
     for candidate in date_candidates:
-        match = DATE_RE.search(candidate) or re.search(r"(\\d{1,2}-[A-Za-z]+-\\d{4})", candidate)
+        match = DATE_RE.search(candidate) or re.search(r"(\d{1,2}-[A-Za-z]+-\d{4})", candidate)
         if match:
             for fmt in ("%d-%B-%Y", "%d-%b-%Y"):
                 try:
