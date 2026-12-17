@@ -19,7 +19,7 @@ RBM official rates are MWK per unit of foreign currency. Buying, middle and sell
 | Dataset | Official entry point | Frequency | Status |
 |---|---|---|---|
 | CPI and price statistics | https://nsomalawi.mw/report-type/consumer-price-index/ | Monthly; official report archive | Publisher verified; NSO monthly headline/food/non-food YoY connector implemented; reuse terms under review |
-| International merchandise trade statistics | https://nsomalawi.mw/statistical-report/malawi-international-merchandise-trade-statistics-october-2026/ | Monthly | October 2026 report verified; monthly exports, imports and trade balance table; provisional values; USD and MWK workbooks available |
+| International merchandise trade statistics | https://nsomalawi.mw/report-type/trade-balance/ | Monthly | Official report connector live-verified; monthly exports, imports and trade balance; provisional values; USD and MWK workbooks available |
 | GDP / national accounts | https://www.nsomalawi.mw/ | Quarterly or annual by series | Verify each dataset's actual frequency |
 | Agriculture statistics | https://www.nsomalawi.mw/ | Survey / periodic | Verify coverage and frequency |
 
@@ -42,3 +42,5 @@ Use the RBM Major Rates page as the source of record. Do not use third-party rep
 The NSO CPI source audit and initial connector design are documented in `docs/NSO_CPI_SOURCE_AUDIT.md`. The latest report inspected is November 2026, issued 15 December 2026. Its reported headline year-on-year inflation is 18.1%, food 12.9%, non-food 27.1%, national month-on-month inflation 1.8%, and CPI index 312.2 (December 2021=100). These are source-published figures, not inferred or forecast values.
 
 The NSO October 2026 International Merchandise Trade Statistics report publishes a monthly series from October 2025 to October 2026. It reports October exports of US$149.0 million, imports of US$387.9 million and trade balance of -US$238.9 million. Values are provisional; exports are FOB and imports are CIF. NSO states the underlying formal customs records are supplied by the Malawi Revenue Authority. This is a verified candidate for the next connector, not yet ingested.
+
+The NSO trade connector is merged and live-verified. It loaded 13 monthly periods (October 2025–October 2026) across exports, imports and trade balance: 39 observations. October 2026 values stored in Supabase are exports US$149.0m, imports US$387.9m and balance -US$238.9m, all marked provisional. One passing data-quality check confirms the reported figures reconcile within rounding tolerance.
