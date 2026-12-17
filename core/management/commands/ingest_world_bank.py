@@ -85,7 +85,8 @@ class Command(BaseCommand):
                 raw_dir.mkdir(parents=True, exist_ok=True)
                 raw_path = raw_dir / f"{started:%Y%m%dT%H%M%SZ}-{parsed.raw_hash[:12]}.json"
                 raw_path.write_bytes(raw_bytes)
-                archive_location = archive_raw_file(raw_path, f"world-bank/{code}", parsed.raw_hash)
+                digest = parsed.raw_hash
+                archive_location = archive_raw_file(raw_path, f"world-bank/{code}", digest)
 
                 indicator, _ = Indicator.objects.get_or_create(
                     code=code,
