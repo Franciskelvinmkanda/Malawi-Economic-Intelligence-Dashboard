@@ -102,3 +102,24 @@ Verification:
 - 8 failed attempts retained for audit: 6 World Bank upstream API failures and 2 early RBM parser failures.
 - The 153 observations comprise 114 daily RBM exchange-rate values and 39 monthly NSO CPI values.
 - World Bank source still has no observations. Durable raw archive, independent backups, production connection pooling, reuse-term reviews and additional NSO/Ministry connectors remain outstanding.
+
+
+## Phase 3 — NSO monthly merchandise trade connector
+
+**Implemented, merged and live-verified.**
+
+- PR #9 merged as `c56d8af2058f310fa4d665952b74a9b22633a73f`.
+- Connector discovers the latest dated official NSO trade report and parses monthly exports, imports and trade balance in US$ millions.
+- Preserves provisional status, FOB export valuation and CIF import valuation; validates exports minus imports against the published balance within rounding tolerance.
+- Added revision handling, provenance, raw HTML SHA-256 archive, data-quality check, parser/client/command tests and twice-monthly scheduled workflow.
+- Live NSO-to-Supabase run succeeded: 13 months × 3 series = **39 observations** inserted, 0 revised.
+- Supabase confirms October 2026 values: exports US$149.0m, imports US$387.9m, trade balance -US$238.9m. The observation status is `provisional` and the quality check passed.
+- The source publication timestamp is not inferred; raw HTML is temporarily retained as a 90-day GitHub Actions artifact. Reuse/redistribution terms remain under review.
+
+## Current Supabase data snapshot — 17 December 2026
+
+- 4 sources; 126 indicators; 126 series; 192 observations; 0 revisions.
+- 4 successful ingestion runs: RBM daily exchange rates (114 observations), NSO monthly CPI (39 observations), NSO monthly trade (39 observations), plus one additional NSO CPI idempotency run.
+- 8 failed attempts retained for audit: 6 World Bank upstream API failures and 2 early RBM parser failures.
+- 192 observations comprise 114 daily RBM rate values, 39 monthly CPI values and 39 monthly trade values.
+- World Bank source still has no observations. Durable raw archive, independent backups, production connection pooling, reuse-term reviews, and NSO/Ministry GDP/agriculture/fiscal connectors remain outstanding.
