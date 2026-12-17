@@ -4,7 +4,6 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 from core.models import DataQualityCheck, Indicator, IngestionRun, Observation, ObservationRevision, Series, Source
-from core.services.archive import archive_raw_file
 from core.services.rbm_exchange_rates import RBMExchangeRatesClient, RBM_URL, parse_rbm_exchange_rates
 
 RATE_TYPES = ("buying", "middle", "selling")
@@ -34,7 +33,7 @@ class Command(BaseCommand):
             raw_dir.mkdir(parents=True, exist_ok=True)
             raw_path = raw_dir / f"{started:%Y%m%dT%H%M%SZ}-{digest[:12]}.html"
             raw_path.write_bytes(raw)
-            archive_location = archive_raw_file(raw_path, "rbm/exchange-rates", digest)
+            archive_location = str(raw_path)
             parsed = parse_rbm_exchange_rates(html)
             inserted = revised = 0
             with transaction.atomic():

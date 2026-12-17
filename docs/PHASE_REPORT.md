@@ -136,3 +136,12 @@ Verification:
 - Added API documentation and tests for publication gating, filters, latest values and provenance.
 - CI passed **35 tests**, migration consistency, compilation and Django system checks.
 - This is not a public launch. Production deployment, rate limiting, monitoring, source-term approvals and a full security review remain outstanding.
+
+
+## Database hosting decision — 17 December 2026
+
+Neon is the selected PostgreSQL host going forward. The current live database remains the existing Supabase-hosted PostgreSQL instance until a Neon project is provisioned and a verified migration is completed. Django uses standard PostgreSQL and the private DATABASE_URL setting, so application code does not require a vendor SDK. Supabase-specific provisioning SQL was removed from the repository; Django migrations are the schema source of truth. No production secret has been switched.
+
+## Raw data retention decision — 17 December 2026
+
+The paid object-storage integration was removed from the application. Ingestion commands continue to write raw files locally. GitHub Actions retains run artifacts for 90 days only. A durable raw archive and independent PostgreSQL backup/restore process remain future operational requirements and should be selected only after cost and restore testing.

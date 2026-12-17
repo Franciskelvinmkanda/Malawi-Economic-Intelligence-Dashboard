@@ -35,7 +35,7 @@ TEMPLATES = []
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-# Supabase PostgreSQL connection strings are read from DATABASE_URL.
+# Any managed PostgreSQL provider can be used through DATABASE_URL (Neon is the target).
 # Keep the password in the environment; never commit a real connection string.
 database_url = os.getenv("DATABASE_URL", "").strip()
 if database_url:
@@ -52,7 +52,7 @@ if database_url:
             "PASSWORD": unquote(parsed.password or ""),
             "HOST": parsed.hostname or "",
             "PORT": parsed.port or 5432,
-            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "60")),
+            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "0")),
             "OPTIONS": {"sslmode": sslmode},
         }
     }

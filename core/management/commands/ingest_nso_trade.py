@@ -5,7 +5,6 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from core.services.archive import archive_raw_file
 from core.models import (
     DataQualityCheck, Indicator, IngestionRun, Observation,
     ObservationRevision, Series, Source,
@@ -49,7 +48,7 @@ class Command(BaseCommand):
             raw_dir.mkdir(parents=True, exist_ok=True)
             raw_path = raw_dir / f"{started:%Y%m%dT%H%M%SZ}-{digest[:12]}.html"
             raw_path.write_bytes(raw)
-            archive_location = archive_raw_file(raw_path, "nso/trade", digest)
+            archive_location = str(raw_path)
 
             inserted = revised = 0
             with transaction.atomic():
