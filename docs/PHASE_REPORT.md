@@ -14,7 +14,7 @@ Implemented:
 - RLS enabled on operational tables; public `anon` and `authenticated` roles have no table grants or policies. Django is expected to connect through a private server-side database credential.
 
 Verification:
-- GitHub Actions confirmed Python compilation, `makemigrations --check --dry-run`, SQLite migration application, automated tests and Django system checks.
+- The earlier GitHub Actions run confirmed Python compilation, `makemigrations --check --dry-run`, SQLite migration application, automated tests and Django system checks. The first-seen timestamp migration and its additional regression coverage were added after that run; rerun the CI workflow on the current draft PR before merging.
 - Supabase table inspection confirmed all seven operational tables, expected columns, primary keys and foreign-key relationships.
 - The initial World Bank catalogue is seeded in Supabase: one source, six indicators and six annual series. The source remains under review pending dataset-specific methodology and reuse-term checks.
 - Supabase migration history confirms the initial schema migration, first-seen timestamp migration and access-hardening migration were applied.
@@ -41,7 +41,7 @@ Implemented:
 - Tests for parsing, pagination, retries, rate limits, revisions, historical reconstruction and database-backed ingestion command behaviour.
 
 Verification:
-- Latest completed CI run at commit `04bde8f5995aaf73f3d3c11ba37fee8ff7928cd2`: **10 tests passed**, migration consistency passed, migrations applied and Django system checks reported no issues.
+- Last verified CI run at commit `04bde8f5995aaf73f3d3c11ba37fee8ff7928cd2`: **10 tests passed**, migration consistency passed, migrations applied and Django system checks reported no issues. Subsequent first-seen timestamp and test changes still require a fresh CI run before merge.
 - The Supabase database schema and initial indicator catalogue are provisioned. No economic observations have yet been loaded into the project.
 - A manual GitHub Actions ingestion workflow is provided. Before it can run, add repository Actions secrets `MEID_DATABASE_URL` and `MEID_DJANGO_SECRET_KEY`. It uploads raw response files as a 90-day workflow artifact; this is a temporary transfer/inspection mechanism, not a long-term archive. A live World Bank-to-Supabase run has not yet been completed.
 
