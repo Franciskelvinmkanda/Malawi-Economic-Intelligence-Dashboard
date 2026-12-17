@@ -1,0 +1,50 @@
+name: RBM daily exchange-rate ingestion
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 15:00 Malawi time (UTC+2), weekdays. Publication date comes from RBM.
+    - cron: "0 13 * * 1-5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meid-rbm-daily-exchange-rates
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: ${{ secrets.MEID_DJANGO_SECRET_KEY }}
+      DATABASE_URL: ${{ secrets.MEID_DATABASE_URL }}
+      RAW_DATA_DIR: var/raw
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate required secrets
+        run: |
+          test -n "$DJANGO_SECRET_KEY" || { echo "::error::Add MEID_DJANGO_SECRET_KEY."; exit 1; }
+          test -n "$DATABASE_URL" || { echo "::error::Add MEID_DATABASE_URL."; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify Django configuration
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+      - name: Apply database migrations
+        run: python manage.py migrate --noinput
+      - name: Ingest latest RBM official daily rates
+        run: python manage.py ingest_rbm_exchange_rates
+      - name: Archive raw RBM page
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meid-rbm-exchange-rates-${{ github.run_id }}
+          path: var/raw/rbm/
+          if-no-files-found: warn
+          retention-days: 90
