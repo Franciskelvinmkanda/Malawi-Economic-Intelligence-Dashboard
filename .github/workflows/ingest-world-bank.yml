@@ -1,0 +1,64 @@
+name: Manual World Bank ingestion
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_year:
+        description: First annual observation year
+        required: true
+        default: "1960"
+        type: string
+      end_year:
+        description: Last annual observation year
+        required: true
+        default: "2026"
+        type: string
+      indicator:
+        description: Optional World Bank indicator code (leave blank for all six)
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: ${{ secrets.MEID_DJANGO_SECRET_KEY }}
+      DATABASE_URL: ${{ secrets.MEID_DATABASE_URL }}
+      RAW_DATA_DIR: var/raw
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate required secrets
+        shell: bash
+        run: |
+          test -n "$DJANGO_SECRET_KEY" || { echo "::error::Add MEID_DJANGO_SECRET_KEY in repository Actions secrets."; exit 1; }
+          test -n "$DATABASE_URL" || { echo "::error::Add MEID_DATABASE_URL in repository Actions secrets."; exit 1; }
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Apply database migrations
+        run: python manage.py migrate --noinput
+      - name: Run World Bank ingestion
+        shell: bash
+        run: |
+          args=(--start-year "${{ inputs.start_year }}" --end-year "${{ inputs.end_year }}")
+          if [ -n "${{ inputs.indicator }}" ]; then
+            args+=(--indicator "${{ inputs.indicator }}")
+          fi
+          python manage.py ingest_world_bank "${args[@]}"
+      - name: Archive raw provider responses
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meid-world-bank-raw-${{ github.run_id }}
+          path: var/raw/
+          if-no-files-found: warn
+          retention-days: 90
