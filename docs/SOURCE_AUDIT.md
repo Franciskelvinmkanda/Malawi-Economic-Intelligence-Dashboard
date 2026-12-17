@@ -30,6 +30,10 @@ RBM official rates are MWK per unit of foreign currency. Buying, middle and sell
 | Budget and fiscal reports | https://www.finance.gov.mw/ | Annual budget cycle and periodic reports | Individual files and definitions need verification |
 | Public debt | https://www.finance.gov.mw/ | Periodic | Reporting periods and machine-readable coverage need verification |
 
+## Live validation result
+
+On 17 December 2026 the official page returned a publication date of 17 December 2026 and 38 currency rows. The live connector parsed all 38 rows and inserted 114 daily observations into MEID Supabase: buying, middle and selling for each currency. The first live run's quality check passed. The USD table values were buying 1717.0236, middle 1734.0118 and selling 1751.0000 MWK per USD. The publication timestamp remains unknown and is not inferred.
+
 ## Feed selection and safeguards
 
 Use the RBM Major Rates page as the source of record. Do not use third-party republishers as the authoritative source. Do not combine central-bank official rates with commercial-bank, bureau or market quotes. A fallback source must have its own source and series. Review RBM reuse/redistribution terms before public redistribution.
