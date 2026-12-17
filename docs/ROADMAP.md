@@ -29,9 +29,14 @@
 
 ## Phase 3 — Primary Malawi sources
 
-- RBM and NSO source discovery and per-dataset approval.
-- Add source-specific importers for accessible APIs, files and official publications.
-- Add frequency-aware monthly/quarterly series only where the provider actually publishes them.
+- [x] Audit official RBM, NSO and Ministry of Finance dataset catalogues.
+- [x] Record observed frequencies, access methods, priorities and verification gaps in `docs/SOURCE_REGISTRY.md`.
+- [x] Document findings and exit criteria in `docs/PHASE3_SOURCE_AUDIT.md`.
+- [ ] Inspect and archive representative original files as test fixtures.
+- [ ] Review dataset-specific methodology, licensing and reuse terms.
+- [ ] Implement and test RBM monthly inflation and exchange-rate importers.
+- [ ] Implement NSO CPI and trade importers after canonical files are verified.
+- [ ] Implement reviewed Ministry of Finance debt and budget extraction.
 
 ## Phase 4 — API and dashboard
 

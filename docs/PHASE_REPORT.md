@@ -11,44 +11,66 @@ Implemented:
 - Health endpoint and environment template.
 - Architecture, data policy, roadmap and project documentation.
 - Seven operational tables provisioned in the MEID Supabase project.
-- RLS enabled on operational tables; public `anon` and `authenticated` roles have no table grants or policies. Default privileges for future owner-created tables, sequences and functions are also restricted. Django is expected to connect through a private server-side database credential.
+- RLS enabled on operational tables; public `anon` and `authenticated` roles have no table grants or policies. Default privileges for future owner-created tables, sequences and functions are restricted.
+- Django connects through a private server-side database credential.
 
 Verification:
-- The latest GitHub Actions run at `aec35090846297c2d73933a38b48f2d6d8b30452` passed: Python compilation, `makemigrations --check --dry-run`, SQLite migration application, **13 tests passed**, and Django system checks reported no issues.
-- Supabase table inspection confirmed all seven operational tables, expected columns, primary keys and foreign-key relationships.
-- The initial World Bank catalogue is seeded in Supabase: one source, six indicators and six annual series. The source remains under review pending dataset-specific methodology and reuse-term checks.
-- Five versioned Supabase SQL migrations are tracked in the repository and applied to the project, covering the initial schema, first-seen timestamp, catalogue seed, event-function access and restrictive default privileges.
-- Security advisors no longer report publicly executable security-definer functions. The eight RLS-without-policy informational findings are expected for the private backend-only operational tables; public client roles have no table grants.
+- Previous CI run passed compilation, migration consistency, SQLite migrations, 13 tests and Django system checks.
+- Supabase table inspection confirmed all seven operational tables and expected relationships.
+- Initial catalogue contains one World Bank source, six indicators and six annual series.
+- Supabase security review confirmed public client roles cannot access the backend operational tables.
 
-Outstanding operational work:
-- Configure the deployed Django runtime and private `DATABASE_URL` secret.
-- Configure durable raw-response storage and backups before production operation.
-- Configure production connection pooling based on the Django runtime and Supabase connection type.
+Outstanding:
+- Production runtime and secret management beyond GitHub Actions.
+- Durable raw-response storage and independent backups.
+- Production connection pooling and monitoring.
 
 ## Phase 2 — Initial data pipeline
 
-**Implementation complete for the initial World Bank annual connector; automated tests are in place. The latest changes still require a fresh CI run, and live end-to-end provider-to-Supabase ingestion is not yet verified.**
+**Connector and automated test suite implemented. Live provider-to-database ingestion remains unverified.**
 
 Implemented:
-- World Bank Indicators API v2 client with pagination, bounded retries, rate-limit handling and UTC-normalised provider update timestamps.
-- Annual-only parser that preserves null values and reports invalid rows rather than silently dropping them.
+- World Bank Indicators API v2 client with pagination, bounded retries and rate-limit handling.
+- Annual-only parser preserving nulls and rejecting invalid rows explicitly.
 - Complete paginated raw JSON archive and SHA-256 provenance hash.
-- Six initial annual indicators: inflation, GDP growth, official exchange rate, exports, imports and agriculture value added.
-- Transactional observation persistence, revision recording and ingestion-run status tracking.
+- Six annual indicators: inflation, GDP growth, official exchange rate, exports, imports and agriculture value added.
+- Transactional persistence, revision recording and ingestion-run status tracking.
 - Separate first-seen, retrieved and provider-updated timestamps.
-- Historical value reconstruction from recorded revisions.
-- Data-quality warnings for empty responses, null observations and rejected rows.
-- Tests for parsing, pagination, retries, rate limits, revisions, historical reconstruction and database-backed ingestion command behaviour.
+- Quality warnings for empty responses, null values and rejected rows.
 
-Verification:
-- Last verified CI run at commit `04bde8f5995aaf73f3d3c11ba37fee8ff7928cd2`: **10 tests passed**, migration consistency passed, migrations applied and Django system checks reported no issues. Subsequent first-seen timestamp and test changes still require a fresh CI run before merge.
-- The Supabase database schema and initial indicator catalogue are provisioned. No economic observations have yet been loaded into the project.
-- A manual GitHub Actions ingestion workflow is provided. Before it can run, add repository Actions secrets `MEID_DATABASE_URL` and `MEID_DJANGO_SECRET_KEY`. It uploads raw response files as a 90-day workflow artifact; this is a temporary transfer/inspection mechanism, not a long-term archive. A live World Bank-to-Supabase run has not yet been completed.
+Latest live verification (2026-12-17):
+- GitHub Actions connected to Supabase successfully using the Session pooler connection.
+- Django system checks and migration consistency passed.
+- Database migrations completed successfully; no schema migration was pending.
+- The ingestion command attempted all six indicators but the upstream World Bank API returned read timeouts and HTTP 502 responses.
+- Supabase now records six failed ingestion runs and zero economic observations, zero revisions and zero quality-check records.
+- The failure is upstream provider availability, not Supabase connectivity or Django schema state.
+- The workflow has been updated with a 45-second request timeout and four bounded attempts. This configuration still requires a new live run.
+
+## Phase 3 — Primary Malawi source audit
+
+**Initial source discovery documented; provider connectors intentionally not implemented until original file formats and reuse terms are verified.**
+
+Implemented:
+- Official RBM, NSO and Ministry of Finance catalogue audit.
+- Dataset-level source registry with observed frequency, access method, status, priority and verification gaps.
+- Correct distinction between RBM monthly exchange-rate files and the separate daily foreign-bureaux rates page.
+- RBM monthly inflation fields identified: overall, food and non-food CPI and inflation.
+- NSO CPI, trade, national accounts, producer price index and industrial production catalogue identified.
+- Ministry of Finance debt, budget and fiscal report catalogues identified.
+
+Outstanding:
+- Capture original RBM/NSO source files and hash them as fixtures.
+- Verify methodology, units, historical coverage and dataset-specific reuse terms.
+- Implement and test the RBM monthly inflation importer.
+- Implement RBM monthly exchange-rate and NSO importers after file formats are confirmed.
+- Establish reviewed extraction for Ministry of Finance PDF reports.
 
 ## Important limits
 
-- The initial connector is annual and uses international World Bank data; it is not a real-time feed.
-- Source-level `lastupdated` is not a dataset-specific publication date. Publication/vintage metadata must only be displayed when the provider supplies it.
-- Full as-of reconstruction is based on the system's first-seen and detected revision timestamps; it does not claim to reconstruct provider publication vintages that the provider never exposes.
-- Raw archives currently write to the configured runtime filesystem. Production must use durable storage with retention and backup controls.
-- No React frontend, public read-only API, user authentication, production deployment, scheduled ingestion or production monitoring is part of these two phases.
+- No economic observations are currently loaded into Supabase.
+- The World Bank connector is annual and is not a real-time feed.
+- Provider-level last-updated metadata is not the same as a dataset publication date.
+- Revision history records changes detected by MEID; it does not reconstruct provider vintages the source does not expose.
+- Raw archives currently use the workflow runner filesystem and a 90-day artifact. This is not a permanent archive.
+- No React frontend, public read-only API, production deployment, scheduled production ingestion or monitoring is complete.
