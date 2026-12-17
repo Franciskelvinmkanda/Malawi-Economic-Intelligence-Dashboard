@@ -1,6 +1,13 @@
 name: NSO monthly CPI ingestion
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/ingest-nso-cpi.yml
+      - core/services/nso_cpi.py
+      - core/management/commands/ingest_nso_cpi.py
   workflow_dispatch:
   schedule:
     # NSO release calendar targets mid-month; run twice to allow for publication delays.
