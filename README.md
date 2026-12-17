@@ -43,7 +43,7 @@ The World Bank Indicators API is the international historical comparison source.
 - Automation: GitHub Actions for CI and scheduled/manual ingestion
 - Raw source retention: local archive during ingestion plus temporary GitHub Actions artifacts (90 days)
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DATA_POLICY.md), [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md), [docs/API.md](docs/API.md), [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md).
+See [docs/NEON_MIGRATION.md](docs/NEON_MIGRATION.md) for the safe database transition procedure. Also see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DATA_POLICY.md), [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md), [docs/API.md](docs/API.md), [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md).
 
 ## Read-only API
 
