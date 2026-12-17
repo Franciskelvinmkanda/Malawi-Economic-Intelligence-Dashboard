@@ -35,6 +35,6 @@ jobs:
       - name: Apply migrations to the CI SQLite database
         run: python manage.py migrate --noinput
       - name: Run automated tests
-        run: python -m pytest -q
+        run: python -m pytest -q --strict-markers
       - name: Run Django system checks
         run: python manage.py check
