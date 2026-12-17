@@ -56,6 +56,7 @@ def test_ingestion_records_raw_counts_quality_warnings_and_revisions(monkeypatch
 
     original = Observation.objects.get(period_start__year=2020)
     original_retrieved_at = original.retrieved_at
+    assert "source=2" in original.source_url
     call_command(
         "ingest_world_bank",
         indicators=["FP.CPI.TOTL.ZG"],
@@ -78,3 +79,34 @@ def test_ingestion_records_raw_counts_quality_warnings_and_revisions(monkeypatch
         revised_value=Decimal("2.50"),
     ).count() == 1
     assert original.value_as_of(original_retrieved_at) == Decimal("1.25")
+
+
+@pytest.mark.django_db
+def test_reingestion_does_not_create_false_revision_for_excess_decimal_precision(monkeypatch, tmp_path):
+    rows = [{"date": "2020", "value": "1.23456789012", "obs_status": ""}]
+
+    def fake_fetch(self, country_code, indicator_code):
+        self.response_pages = [[{"pages": 1}, rows]]
+        self.provider_updated_at = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        return rows
+
+    monkeypatch.setattr(
+        "core.management.commands.ingest_world_bank.WorldBankClient.fetch_indicator",
+        fake_fetch,
+    )
+    monkeypatch.setenv("RAW_DATA_DIR", str(tmp_path))
+
+    for _ in range(2):
+        call_command(
+            "ingest_world_bank",
+            indicators=["FP.CPI.TOTL.ZG"],
+            start_year=2020,
+            end_year=2020,
+            verbosity=0,
+        )
+
+    latest_run = IngestionRun.objects.latest("started_at")
+    observation = Observation.objects.get(period_start__year=2020)
+    assert observation.value == Decimal("1.2345678901")
+    assert latest_run.records_revised == 0
+    assert ObservationRevision.objects.filter(observation=observation).count() == 0
