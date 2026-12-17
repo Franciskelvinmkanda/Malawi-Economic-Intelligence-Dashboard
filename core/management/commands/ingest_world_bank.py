@@ -1,6 +1,7 @@
 import hashlib
 import os
 from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
@@ -9,6 +10,18 @@ from django.utils import timezone as django_timezone
 
 from core.models import DataQualityCheck, Indicator, IngestionRun, Observation, ObservationRevision, Series, Source
 from core.services.world_bank import WorldBankClient, canonical_json_bytes, parse_world_bank_response
+
+# Observation.value is a DecimalField(max_digits=30, decimal_places=10).
+# Normalize provider values to the database precision before comparing them,
+# otherwise harmless precision beyond 10 decimal places creates false revisions.
+OBSERVATION_QUANTUM = Decimal("0.0000000001")
+
+
+def normalize_observation_value(value: Decimal | None) -> Decimal | None:
+    if value is None:
+        return None
+    return value.quantize(OBSERVATION_QUANTUM, rounding=ROUND_HALF_UP)
+
 
 INDICATORS = [
     ("FP.CPI.TOTL.ZG", "Inflation, consumer prices (annual %)", "prices", "Annual percentage change in consumer prices", "%"),
@@ -83,11 +96,15 @@ class Command(BaseCommand):
                 )
 
                 inserted = revised = 0
-                source_url = f"https://api.worldbank.org/v2/country/MWI/indicator/{code}?format=json"
+                source_url = (
+                    f"https://api.worldbank.org/v2/country/MWI/indicator/{code}"
+                    "?format=json&source=2"
+                )
                 with transaction.atomic():
                     for item in parsed.observations:
                         if item.period_start.year < options["start_year"] or item.period_start.year > options["end_year"]:
                             continue
+                        stored_value = normalize_observation_value(item.value)
                         current = Observation.objects.select_for_update().filter(
                             series=series,
                             period_start=item.period_start,
@@ -99,7 +116,7 @@ class Command(BaseCommand):
                                 series=series,
                                 period_start=item.period_start,
                                 period_end=item.period_end,
-                                value=item.value,
+                                value=stored_value,
                                 first_seen_at=started,
                                 retrieved_at=started,
                                 source_url=source_url,
@@ -109,11 +126,11 @@ class Command(BaseCommand):
                             inserted += 1
                             continue
 
-                        if current.value != item.value:
+                        if current.value != stored_value:
                             ObservationRevision.objects.create(
                                 observation=current,
                                 previous_value=current.value,
-                                revised_value=item.value,
+                                revised_value=stored_value,
                                 detected_at=started,
                                 source_published_at=None,
                                 raw_payload_hash=parsed.raw_hash,
@@ -121,8 +138,8 @@ class Command(BaseCommand):
                             )
                             revised += 1
 
-                        # Refresh provenance even when the numeric value is unchanged.
-                        current.value = item.value
+                        # Refresh provenance even when the normalized numeric value is unchanged.
+                        current.value = stored_value
                         current.retrieved_at = started
                         current.source_url = source_url
                         current.source_status = item.source_status
