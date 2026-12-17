@@ -58,7 +58,7 @@ class Command(BaseCommand):
             run = IngestionRun.objects.create(source=source, started_at=started)
             try:
                 records = client.fetch_indicator("MWI", code)
-                raw_bytes = canonical_json_bytes({"pages": client.response_pages, "records": records})
+                raw_bytes = canonical_json_bytes({"pages": client.response_pages})
                 parsed = parse_world_bank_response(records, raw_bytes)
 
                 raw_dir = Path(os.getenv("RAW_DATA_DIR", "var/raw")) / "world_bank" / code
