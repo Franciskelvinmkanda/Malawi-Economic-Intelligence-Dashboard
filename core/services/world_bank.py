@@ -49,10 +49,12 @@ class WorldBankClient:
         self.timeout = timeout
         self.per_page = per_page
         self.session = session or requests.Session()
-        self.session.headers.update({
-            "Accept": "application/json",
-            "User-Agent": "Malawi-Economic-Intelligence-Dashboard/1.0 (data-ingestion; contact: project-maintainers)",
-        })
+        headers = getattr(self.session, "headers", None)
+        if headers is not None:
+            headers.update({
+                "Accept": "application/json",
+                "User-Agent": "Malawi-Economic-Intelligence-Dashboard/1.0 (data-ingestion)",
+            })
         self.max_retries = max_retries
         self.backoff_seconds = backoff_seconds
         self.max_backoff_seconds = max_backoff_seconds
