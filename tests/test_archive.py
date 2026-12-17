@@ -83,7 +83,7 @@ def test_archive_rejects_hash_mismatch(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "boto3", SimpleNamespace(client=lambda *args, **kwargs: FakeS3()))
 
     with pytest.raises(RuntimeError, match="SHA-256 metadata does not match"):
-        archive_raw_file(raw_file, "nso/cpi", "b" * 64)
+        archive_raw_file(raw_file, "nso/cpi", hashlib.sha256(raw_file.read_bytes()).hexdigest())
 
 
 def test_archive_rejects_a_hash_that_does_not_match_the_local_file(tmp_path, monkeypatch):
