@@ -1,6 +1,13 @@
 name: RBM daily exchange-rate ingestion
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/ingest-rbm-exchange-rates.yml
+      - core/services/rbm_exchange_rates.py
+      - core/management/commands/ingest_rbm_exchange_rates.py
   workflow_dispatch:
   schedule:
     # 15:00 Malawi time (UTC+2), weekdays. Publication date comes from RBM.
