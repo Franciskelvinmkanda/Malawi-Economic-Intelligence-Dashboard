@@ -54,4 +54,4 @@
 
 ## Phase 3 — Next verified dataset
 
-- [ ] Implement NSO monthly international merchandise trade statistics (exports, imports and trade balance), preserving provisional status and USD units.
+- [x] Implement and live-verify NSO monthly international merchandise trade statistics (exports, imports and trade balance), preserving provisional status and USD units.
