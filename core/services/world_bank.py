@@ -38,16 +38,24 @@ class WorldBankClient:
         timeout: int = 30,
         per_page: int = 1000,
         session: requests.Session | None = None,
-        max_retries: int = 3,
-        backoff_seconds: float = 1.0,
+        max_retries: int = 5,
+        backoff_seconds: float = 2.0,
+        max_backoff_seconds: float = 60.0,
     ):
         if timeout <= 0 or per_page <= 0 or max_retries < 1:
             raise ValueError("timeout, per_page and max_retries must be positive")
+        if backoff_seconds < 0 or max_backoff_seconds < 0:
+            raise ValueError("backoff values cannot be negative")
         self.timeout = timeout
         self.per_page = per_page
         self.session = session or requests.Session()
+        self.session.headers.update({
+            "Accept": "application/json",
+            "User-Agent": "Malawi-Economic-Intelligence-Dashboard/1.0 (data-ingestion; contact: project-maintainers)",
+        })
         self.max_retries = max_retries
         self.backoff_seconds = backoff_seconds
+        self.max_backoff_seconds = max_backoff_seconds
         self.response_pages: list[Any] = []
         self.provider_updated_at: datetime | None = None
 
@@ -70,7 +78,8 @@ class WorldBankClient:
             except requests.RequestException:
                 if attempt + 1 == self.max_retries:
                     raise
-                time.sleep(min(self.backoff_seconds * (2**attempt), 30))
+                delay = min(self.backoff_seconds * (2**attempt), self.max_backoff_seconds)
+                time.sleep(delay)
                 continue
 
             status = getattr(response, "status_code", 200)
@@ -84,10 +93,14 @@ class WorldBankClient:
                         delay = float(retry_after)
                     except (TypeError, ValueError):
                         try:
-                            delay = (parsedate_to_datetime(retry_after) - datetime.now(timezone.utc)).total_seconds()
+                            retry_at = parsedate_to_datetime(retry_after)
+                            if retry_at.tzinfo is None:
+                                retry_at = retry_at.replace(tzinfo=timezone.utc)
+                            delay = (retry_at - datetime.now(timezone.utc)).total_seconds()
                         except (TypeError, ValueError, OverflowError):
                             delay = None
-                time.sleep(max(0, min(delay if delay is not None else self.backoff_seconds * (2**attempt), 30)))
+                fallback_delay = self.backoff_seconds * (2**attempt)
+                time.sleep(max(0, min(delay if delay is not None else fallback_delay, self.max_backoff_seconds)))
                 continue
 
             response.raise_for_status()
