@@ -47,9 +47,11 @@ class Command(BaseCommand):
             },
         )
         client = WorldBankClient(
-            timeout=int(os.getenv("WORLD_BANK_TIMEOUT_SECONDS", "30")),
+            timeout=int(os.getenv("WORLD_BANK_TIMEOUT_SECONDS", "60")),
             per_page=int(os.getenv("WORLD_BANK_PER_PAGE", "1000")),
-            max_retries=int(os.getenv("WORLD_BANK_MAX_RETRIES", "3")),
+            max_retries=int(os.getenv("WORLD_BANK_MAX_RETRIES", "5")),
+            backoff_seconds=float(os.getenv("WORLD_BANK_BACKOFF_SECONDS", "2")),
+            max_backoff_seconds=float(os.getenv("WORLD_BANK_MAX_BACKOFF_SECONDS", "60")),
         )
         failures = []
 
@@ -179,10 +181,25 @@ class Command(BaseCommand):
                     f"inserted {inserted}, revised {revised}, status {run.status}"
                 ))
             except Exception as exc:
+                # Preserve any pages received before a later page/request failed.
+                # Never ingest an incomplete response, but retain it for diagnosis.
+                if client.response_pages:
+                    partial_bytes = canonical_json_bytes({"pages": client.response_pages, "complete": False})
+                    partial_hash = __import__("hashlib").sha256(partial_bytes).hexdigest()
+                    partial_dir = Path(os.getenv("RAW_DATA_DIR", "var/raw")) / "world_bank" / code
+                    partial_dir.mkdir(parents=True, exist_ok=True)
+                    partial_path = partial_dir / f"{started:%Y%m%dT%H%M%SZ}-{partial_hash[:12]}-partial.json"
+                    partial_path.write_bytes(partial_bytes)
+                    run.raw_archive_path = str(partial_path)
+                    run.raw_payload_hash = partial_hash
+                    run.provider_updated_at = client.provider_updated_at
                 run.status = IngestionRun.Status.FAILED
                 run.finished_at = django_timezone.now()
                 run.error_message = str(exc)[:4000]
-                run.save(update_fields=["status", "finished_at", "error_message"])
+                run.save(update_fields=[
+                    "status", "finished_at", "error_message", "raw_archive_path",
+                    "raw_payload_hash", "provider_updated_at",
+                ])
                 failures.append(f"{code}: {exc}")
                 self.stderr.write(self.style.ERROR(f"{code}: {exc}"))
 
