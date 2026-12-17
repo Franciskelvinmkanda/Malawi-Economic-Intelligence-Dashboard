@@ -72,7 +72,7 @@ Filters, pagination and response fields are documented in [docs/API.md](docs/API
    - python manage.py ingest_nso_trade
    - python manage.py ingest_world_bank
 
-GitHub Actions uses MEID_DATABASE_URL (a private PostgreSQL connection string) and MEID_DJANGO_SECRET_KEY. Never commit or share their values. Before replacing the existing database secret with Neon, migrate the existing database and verify the data. The old Supabase-specific SQL scripts are not part of the Neon setup; use Django migrations.
+GitHub Actions uses MEID_DATABASE_URL (a private PostgreSQL connection string) and MEID_DJANGO_SECRET_KEY. Never commit or share their values. Before replacing the existing database secret with Neon, migrate the existing database and verify the data. Supabase-specific provisioning SQL has been removed from the repository; use Django migrations.
 
 ## Data retention and backups
 
