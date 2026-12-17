@@ -67,6 +67,7 @@ def test_client_fetches_all_pages():
     assert len(rows) == 2
     assert [call[1]["page"] for call in session.calls] == [1, 2]
     assert all(call[1]["format"] == "json" for call in session.calls)
+    assert all(call[1]["source"] == 2 for call in session.calls)
 
 
 def test_client_rejects_unexpected_payload():
