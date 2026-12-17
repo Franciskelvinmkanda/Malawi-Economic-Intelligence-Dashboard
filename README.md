@@ -44,7 +44,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DAT
 5. Run tests with `pytest`.
 6. Run the initial import with `python manage.py ingest_world_bank`.
 
-The connector is designed to be testable with mocked HTTP responses. The Supabase schema has been provisioned and checked. A live ingestion run still requires a private Django database connection string and a durable raw archive location for a deployed runtime.
+The connector is designed to be testable with mocked HTTP responses. The Supabase schema and initial indicator catalogue have been provisioned and checked. To run the manual GitHub Actions ingestion workflow, add repository secrets named `MEID_DATABASE_URL` (private Supabase PostgreSQL connection string with SSL) and `MEID_DJANGO_SECRET_KEY`. The workflow retains raw-response artifacts for 90 days only; configure durable archive storage before production use.
 
 ## Sources
 
