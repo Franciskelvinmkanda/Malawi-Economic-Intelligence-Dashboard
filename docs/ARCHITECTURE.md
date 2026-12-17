@@ -5,7 +5,7 @@
 - **Django application:** API, source/indicator/series catalogue, persistence and operational records.
 - **Supabase PostgreSQL:** canonical structured store. Django connects using a private server-side PostgreSQL connection string with SSL.
 - **Ingestion service:** provider-specific HTTP clients and parsers, invoked through Django management commands.
-- **Raw archive:** immutable JSON response snapshots on the configured runtime filesystem during development. Production must use durable object storage or a persistent volume with retention and backup controls.
+- **Raw archive:** immutable provider response snapshots are written locally first. When Cloudflare R2 credentials are configured, Django uploads each file to a private R2 bucket, verifies object size and SHA-256 by reading the object back, and records the durable object URI. Local mode remains available for development; GitHub Actions artifacts are temporary copies, not the permanent archive.
 - **React client:** planned after the data contract and API are stable.
 
 ## Data model
