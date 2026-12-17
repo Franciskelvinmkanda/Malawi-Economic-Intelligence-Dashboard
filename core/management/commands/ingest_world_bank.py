@@ -1,3 +1,4 @@
+import hashlib
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -185,7 +186,7 @@ class Command(BaseCommand):
                 # Never ingest an incomplete response, but retain it for diagnosis.
                 if client.response_pages:
                     partial_bytes = canonical_json_bytes({"pages": client.response_pages, "complete": False})
-                    partial_hash = __import__("hashlib").sha256(partial_bytes).hexdigest()
+                    partial_hash = hashlib.sha256(partial_bytes).hexdigest()
                     partial_dir = Path(os.getenv("RAW_DATA_DIR", "var/raw")) / "world_bank" / code
                     partial_dir.mkdir(parents=True, exist_ok=True)
                     partial_path = partial_dir / f"{started:%Y%m%dT%H%M%SZ}-{partial_hash[:12]}-partial.json"
