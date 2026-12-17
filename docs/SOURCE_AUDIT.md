@@ -19,7 +19,7 @@ RBM official rates are MWK per unit of foreign currency. Buying, middle and sell
 | Dataset | Official entry point | Frequency | Status |
 |---|---|---|---|
 | CPI and price statistics | https://nsomalawi.mw/report-type/consumer-price-index/ | Monthly; official report archive | Publisher verified; NSO monthly headline/food/non-food YoY connector implemented; reuse terms under review |
-| Trade statistics | https://www.nsomalawi.mw/ | Periodic | Publication calendar and formats need verification |
+| International merchandise trade statistics | https://nsomalawi.mw/statistical-report/malawi-international-merchandise-trade-statistics-october-2026/ | Monthly | October 2026 report verified; monthly exports, imports and trade balance table; provisional values; USD and MWK workbooks available |
 | GDP / national accounts | https://www.nsomalawi.mw/ | Quarterly or annual by series | Verify each dataset's actual frequency |
 | Agriculture statistics | https://www.nsomalawi.mw/ | Survey / periodic | Verify coverage and frequency |
 
@@ -40,3 +40,5 @@ Use the RBM Major Rates page as the source of record. Do not use third-party rep
 
 
 The NSO CPI source audit and initial connector design are documented in `docs/NSO_CPI_SOURCE_AUDIT.md`. The latest report inspected is November 2026, issued 15 December 2026. Its reported headline year-on-year inflation is 18.1%, food 12.9%, non-food 27.1%, national month-on-month inflation 1.8%, and CPI index 312.2 (December 2021=100). These are source-published figures, not inferred or forecast values.
+
+The NSO October 2026 International Merchandise Trade Statistics report publishes a monthly series from October 2025 to October 2026. It reports October exports of US$149.0 million, imports of US$387.9 million and trade balance of -US$238.9 million. Values are provisional; exports are FOB and imports are CIF. NSO states the underlying formal customs records are supplied by the Malawi Revenue Authority. This is a verified candidate for the next connector, not yet ingested.
