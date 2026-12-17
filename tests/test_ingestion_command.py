@@ -58,7 +58,7 @@ def test_ingestion_records_raw_counts_quality_warnings_and_revisions(monkeypatch
     original_retrieved_at = original.retrieved_at
     call_command(
         "ingest_world_bank",
-        indicator=["FP.CPI.TOTL.ZG"],
+        indicators=["FP.CPI.TOTL.ZG"],
         start_year=2020,
         end_year=2021,
         verbosity=0,
