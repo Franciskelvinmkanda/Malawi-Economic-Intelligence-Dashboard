@@ -15,10 +15,11 @@ def test_api_preflight_allows_only_configured_frontend_origin():
 
 
 @override_settings(CORS_ALLOWED_ORIGINS=["https://meid.example"])
-def test_api_does_not_allow_unconfigured_frontend_origin():
-    response = Client().get(
+def test_api_preflight_rejects_unconfigured_frontend_origin():
+    response = Client().options(
         "/api/v1/sources/",
         HTTP_ORIGIN="https://untrusted.example",
+        HTTP_ACCESS_CONTROL_REQUEST_METHOD="GET",
     )
 
     assert "Access-Control-Allow-Origin" not in response
