@@ -7,13 +7,13 @@ A source-traceable economic data platform for Malawi. The project prioritises ve
 - Phase 1: Foundation — complete.
 - Phase 2: World Bank annual pipeline — implemented and live-ingested for all six initial indicators.
 - Phase 3: Primary Malawi data — live ingestion verified for RBM daily exchange rates, NSO monthly CPI and NSO monthly merchandise trade.
-- Phase 4: Read-only Django API — implemented and CI-verified. React dashboard is still pending.
-- Database migration: the dedicated Neon PostgreSQL database has been populated and verified against Supabase. Application and GitHub Actions cutover are still pending; Supabase remains the live database until the cutover checks pass.
-- Deployment foundation: Vercel is the selected host for the Django API and future React frontend. Neon remains the database; Cloudflare will provide DNS and edge protection. No production service has been deployed and no production credentials have been changed.
-- Frontend: React dashboard is pending the visual reference; it will be deployed to Vercel when implemented.
+- Phase 4: Read-only Django API and React dashboard interface — implemented; frontend deployment and source approval remain outstanding.
+- Database migration: Neon is the live PostgreSQL database for the deployed Django API and scheduled ingestion. Supabase remains available for rollback until independent backup and final recovery checks are complete.
+- Deployment: the Django API is live on Vercel and connected to Neon. The React frontend is implemented in `frontend/` and is ready for a separate Vercel project. Custom domain and Cloudflare edge configuration remain pending.
+- Frontend: React + TypeScript dashboard implemented in `frontend/`; deployment requires a separate Vercel project and an exact CORS origin on the API.
 - Domain: Cloudflare DNS and edge configuration are pending domain selection.
 
-The Neon database currently contains 588 observations, 109 historical revision records, 31 ingestion runs and 27 data-quality checks. The 109 revision records include known historical false positives from an earlier decimal precision comparison bug; they are retained for audit integrity.
+The Neon database contains 702 observations, 109 historical revision records, 46 ingestion runs and 44 data-quality checks. The public API currently returns empty collections because all four sources remain under review. The 109 revision records include known historical false positives from an earlier decimal precision comparison bug; they are retained for audit integrity.
 
 ## Principles
 
@@ -39,16 +39,16 @@ The World Bank Indicators API is the international historical comparison source.
 ## Architecture
 
 - Backend: Python, Django and Django REST Framework
-- Database: PostgreSQL (Neon selected; data migration verified, application cutover pending)
+- Database: PostgreSQL on Neon (live)
 - Ingestion: Python HTTP clients and Django management commands
 - Validation and tests: pytest and pytest-django
-- Frontend: React (planned; visual reference pending)
+- Frontend: React + TypeScript + Vite (implemented in `frontend/`)
 - Automation: GitHub Actions for CI and scheduled/manual ingestion
 - Raw source retention: local archive during ingestion plus temporary GitHub Actions artifacts (90 days)
 
 See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel, Neon and Cloudflare deployment plan. See [docs/NEON_MIGRATION.md](docs/NEON_MIGRATION.md) for the migration verification and cutover checklist. Also see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DATA_POLICY.md), [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md), [docs/API.md](docs/API.md), [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md).
 
-## Read-only API
+## Dashboard frontend\n\nThe React dashboard lives in `frontend/`. It uses the public Django read-only API and deliberately displays unavailable states until sources are approved. See [frontend/README.md](frontend/README.md) for local development and separate Vercel deployment instructions.\n\n## Read-only API
 
 The API is GET-only and exposes only approved sources:
 
