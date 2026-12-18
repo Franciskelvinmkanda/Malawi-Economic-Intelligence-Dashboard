@@ -2,15 +2,16 @@
 
 A source-traceable economic data platform for Malawi. The project prioritises verified observations, historical preservation, transparent freshness and reproducible ingestion over unsupported claims of real-time data.
 
-## Project status — 17 December 2026
+## Project status — 18 December 2026
 
-- Phase 1: Foundation — complete; PostgreSQL schema provisioned and verified in the existing Supabase-hosted database.
-- Phase 2: World Bank annual pipeline — implemented and tested; all six indicators have been ingested successfully.
+- Phase 1: Foundation — complete.
+- Phase 2: World Bank annual pipeline — implemented and live-ingested for all six initial indicators.
 - Phase 3: Primary Malawi data — live ingestion verified for RBM daily exchange rates, NSO monthly CPI and NSO monthly merchandise trade.
 - Phase 4: Read-only Django API — implemented and CI-verified. React dashboard is still pending.
-- Database direction: Neon is the selected PostgreSQL host. The current live database remains Supabase until a verified migration and connection-string cutover are completed.
+- Database migration: the dedicated Neon PostgreSQL database has been populated and verified against Supabase. Application and GitHub Actions cutover are still pending; Supabase remains the live database until the cutover checks pass.
+- Dashboard: waiting for the user's visual reference before committing to a design direction.
 
-Current verified database snapshot before migration: 588 observations, 109 historical revision records and 15 successful ingestion runs. The 109 revision records include known historical false positives from an earlier decimal precision comparison bug; they are retained for audit integrity.
+The Neon database currently contains 588 observations, 109 historical revision records, 31 ingestion runs and 27 data-quality checks. The 109 revision records include known historical false positives from an earlier decimal precision comparison bug; they are retained for audit integrity.
 
 ## Principles
 
@@ -36,14 +37,14 @@ The World Bank Indicators API is the international historical comparison source.
 ## Architecture
 
 - Backend: Python, Django and Django REST Framework
-- Database: PostgreSQL (Neon selected; migration from the existing Supabase-hosted database pending)
+- Database: PostgreSQL (Neon selected; data migration verified, application cutover pending)
 - Ingestion: Python HTTP clients and Django management commands
 - Validation and tests: pytest and pytest-django
-- Frontend: React (planned)
+- Frontend: React (planned; visual reference pending)
 - Automation: GitHub Actions for CI and scheduled/manual ingestion
 - Raw source retention: local archive during ingestion plus temporary GitHub Actions artifacts (90 days)
 
-See [docs/NEON_MIGRATION.md](docs/NEON_MIGRATION.md) for the safe database transition procedure. Also see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DATA_POLICY.md), [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md), [docs/API.md](docs/API.md), [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md).
+See [docs/NEON_MIGRATION.md](docs/NEON_MIGRATION.md) for the migration verification and cutover checklist. Also see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DATA_POLICY.md), [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md), [docs/API.md](docs/API.md), [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md).
 
 ## Read-only API
 
@@ -72,11 +73,11 @@ Filters, pagination and response fields are documented in [docs/API.md](docs/API
    - python manage.py ingest_nso_trade
    - python manage.py ingest_world_bank
 
-GitHub Actions uses MEID_DATABASE_URL (a private PostgreSQL connection string) and MEID_DJANGO_SECRET_KEY. Never commit or share their values. Before replacing the existing database secret with Neon, migrate the existing database and verify the data. Supabase-specific provisioning SQL has been removed from the repository; use Django migrations.
+GitHub Actions uses MEID_DATABASE_URL (a private PostgreSQL connection string) and MEID_DJANGO_SECRET_KEY. Never commit or share their values. Replace MEID_DATABASE_URL only as part of the verified cutover procedure in docs/NEON_MIGRATION.md. Supabase-specific provisioning SQL has been removed from the repository; use Django migrations.
 
 ## Data retention and backups
 
-Raw responses are archived locally during each run and attached to GitHub Actions as temporary artifacts for 90 days. This is not permanent raw-data storage. Choose a no-cost or approved durable archive before production. Database backups must be configured and restoration tested separately.
+Raw responses are archived locally during each run and attached to GitHub Actions as temporary artifacts for 90 days. This is not permanent raw-data storage. Neon history retention is six hours on the current project configuration and is not an independent backup. Configure database backups and test restoration separately before production launch.
 
 ## License
 
