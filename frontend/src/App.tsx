@@ -164,7 +164,7 @@ export default function App() {
       frequencyLabel(item.frequency), item.period_start, item.period_end,
       item.source_name, item.source_url, item.retrieved_at
     ]);
-    const csv = [columns, ...rows].map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\\n");
+    const csv = [columns, ...rows].map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a");
     anchor.href = url;
