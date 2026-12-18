@@ -1,4 +1,4 @@
-name: Manual World Bank ingestion
+name: World Bank annual indicators ingestion
 
 on:
   workflow_dispatch:
@@ -18,9 +18,16 @@ on:
         required: false
         default: ""
         type: string
+  schedule:
+    # Monthly refresh; WDI is annual-frequency data and is never expanded to daily values.
+    - cron: "0 12 16 * *"
 
 permissions:
   contents: read
+
+concurrency:
+  group: meid-world-bank-ingestion
+  cancel-in-progress: false
 
 jobs:
   ingest:
@@ -36,11 +43,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Validate required secrets
+      - name: Validate required secrets and Neon target
         shell: bash
         run: |
           test -n "$DJANGO_SECRET_KEY" || { echo "::error::Add MEID_DJANGO_SECRET_KEY in repository Actions secrets."; exit 1; }
           test -n "$DATABASE_URL" || { echo "::error::Add MEID_DATABASE_URL in repository Actions secrets."; exit 1; }
+          case "$DATABASE_URL" in
+            *neon.tech*) echo "Neon database target confirmed." ;;
+            *) echo "::error::DATABASE_URL does not identify a Neon host."; exit 1 ;;
+          esac
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -61,6 +72,8 @@ jobs:
           END_YEAR: ${{ inputs.end_year }}
           INDICATOR: ${{ inputs.indicator }}
         run: |
+          START_YEAR="${START_YEAR:-1960}"
+          END_YEAR="${END_YEAR:-$(date -u +%Y)}"
           args=(--start-year "$START_YEAR" --end-year "$END_YEAR")
           if [ -n "$INDICATOR" ]; then
             args+=(--indicator "$INDICATOR")
