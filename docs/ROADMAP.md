@@ -51,6 +51,7 @@
 - [x] Add filters, bounded pagination and source/period/frequency/provenance metadata.
 - [x] Enforce public source approval gate; under-review and rejected sources are not exposed.
 - [x] Add API tests for approval filtering, provenance, latest values and invalid query parameters.
+- [x] Add explicit origin allowlisting for browser API access.
 - [ ] Complete live API verification against Neon after application cutover.
 - [ ] Build React interface based on the user's supplied visual reference.
 - [ ] Build historical explorer and download tools.
@@ -65,9 +66,15 @@
 - [ ] Add reports, alerts and cross-indicator analysis.
 - [ ] Add forecasts only when sufficient validated history exists.
 
-## Phase 6 — Production readiness
+## Phase 6 — Production deployment
 
-- [ ] Complete security review and production configuration.
+- [x] Prepare Render Blueprint for the Django API (not yet applied).
+- [x] Add production proxy/TLS settings and explicit CORS configuration.
+- [x] Add a manual Neon readiness and read-only API smoke-check workflow.
+- [ ] Verify Neon through the manual GitHub Actions workflow.
+- [ ] Apply Render Blueprint after reviewing the paid Starter plan and supplying private environment values.
+- [ ] Build and deploy the React frontend to Vercel after the visual design is approved.
+- [ ] Connect custom domains through Cloudflare and verify DNS, TLS and edge rules.
 - [ ] Add API rate limiting and operational monitoring.
 - [ ] Validate public source permissions and approvals.
 - [ ] Establish durable raw-data retention and backup policies.
