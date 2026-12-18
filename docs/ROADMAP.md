@@ -7,11 +7,13 @@
 - [x] Add health endpoint and local configuration template.
 - [x] Document architecture, data policy and phased delivery.
 - [x] Add initial Django schema migrations and verify model/migration consistency in CI.
-- [x] Provision the seven operational tables in the existing Supabase-hosted PostgreSQL database.
-- [x] Enable RLS, revoke Data API access from public client roles and restrict default privileges for future backend-owned objects.
+- [x] Provision the seven operational tables and verify the source database.
 - [x] Configure environment-based PostgreSQL connection settings with SSL.
-- [ ] Provision Neon, migrate the existing schema and data, verify counts/constraints, then switch the production connection string.
-- [ ] Configure independent database backups and a cost-approved durable raw-data archive.
+- [x] Create dedicated Neon project and transfer the schema, catalogue, observations and audit history.
+- [x] Verify source/target row counts and row-level checksums for all eight tables, foreign-key integrity, constraints, indexes and identity sequences.
+- [ ] Complete Django runtime and GitHub Actions connection-string cutover to Neon.
+- [ ] Configure independent database backups and test a restore.
+- [ ] Configure a cost-approved durable raw-data archive.
 
 ## Phase 2 — Initial data pipeline
 
@@ -25,7 +27,8 @@
 - [x] Persist response-quality warnings and rejected-row counts.
 - [x] Add parser, HTTP-client, revision and database-backed ingestion-command tests.
 - [x] Run GitHub Actions checks for compilation, migration consistency, migrations, tests and Django system checks.
-- [ ] Run a live World Bank-to-PostgreSQL ingestion using the deployed Django runtime.
+- [x] Successfully ingest all six initial World Bank indicators into the source database.
+- [ ] Re-run World Bank ingestion against Neon after cutover and verify idempotency.
 - [ ] Confirm dataset-specific publication/vintage timestamps and formal plausibility thresholds for each selected series.
 
 ## Phase 3 — Primary Malawi sources
@@ -35,12 +38,12 @@
 - [x] Preserve RBM buying, middle and selling values as separate daily series with date, retrieval time, source URL and raw SHA-256.
 - [x] Add same-date idempotency and revision records.
 - [x] Add scheduled weekday RBM ingestion workflow.
-- [x] Pass CI: 18 tests passed, compilation, migration consistency, SQLite migrations and Django system checks all passed.
-- [x] Verify live RBM-to-PostgreSQL ingestion: 38 currencies, 114 daily observations (buying, middle and selling), publication date 17 December 2026.
-- [ ] Review RBM reuse/redistribution terms before public redistribution.
-- [x] Implement and live-validate NSO monthly headline, food and non-food year-on-year CPI connector (PR #7; 39 observations loaded).
-- [ ] Implement RBM monthly financial/inflation datasets and NSO trade/GDP/agriculture connectors.
+- [x] Verify live RBM ingestion: 38 currencies × 3 rate types = 114 daily observations.
+- [x] Implement and live-validate NSO monthly headline, food and non-food CPI connector.
+- [x] Implement and live-validate NSO monthly merchandise trade connector, preserving provisional status and FOB/CIF valuation basis.
+- [ ] Re-run RBM, NSO CPI and NSO trade ingestion against Neon after cutover and verify idempotency.
 - [ ] Review RBM and NSO reuse/redistribution terms before public redistribution.
+- [ ] Implement additional official Malawi GDP, agriculture, fiscal and monetary datasets.
 
 ## Phase 4 — API and dashboard
 
@@ -48,23 +51,24 @@
 - [x] Add filters, bounded pagination and source/period/frequency/provenance metadata.
 - [x] Enforce public source approval gate; under-review and rejected sources are not exposed.
 - [x] Add API tests for approval filtering, provenance, latest values and invalid query parameters.
-- [ ] Build React interface, historical explorer and download tools.
-- [ ] Add freshness badges, source/methodology panel, missing-data states and regional comparisons.
+- [ ] Complete live API verification against Neon after application cutover.
+- [ ] Build React interface based on the user's supplied visual reference.
+- [ ] Build historical explorer and download tools.
+- [ ] Add freshness states, source/methodology panel, missing-data states and regional comparisons.
 
 ## Phase 5 — Operations and intelligence
 
-- Scheduled ingestion, monitoring, alerts, backups and data-quality review.
-- Derived indicators and forecasts only after sufficient validated history exists.
+- [ ] Add scheduled ingestion monitoring and failure alerts.
+- [ ] Add independent database backups and restoration tests.
+- [ ] Add source freshness and data-quality monitoring.
+- [ ] Add derived indicators only when calculation methods and input coverage are validated.
+- [ ] Add reports, alerts and cross-indicator analysis.
+- [ ] Add forecasts only when sufficient validated history exists.
 
+## Phase 6 — Production readiness
 
-## Phase 3 — Next verified dataset
-
-- [x] Implement and live-verify NSO monthly international merchandise trade statistics (exports, imports and trade balance), preserving provisional status and USD units.
-
-
-## Database hosting transition
-
-- [ ] Create a Neon project and use its pooled PostgreSQL connection string with TLS.
-- [ ] Migrate the existing PostgreSQL schema, catalogue, observations, revision history and ingestion audit records to Neon.
-- [ ] Verify table counts, latest periods, constraints and Django migration state before cutover.
-- [ ] Update MEID_DATABASE_URL only after the Neon migration is verified.
+- [ ] Complete security review and production configuration.
+- [ ] Add API rate limiting and operational monitoring.
+- [ ] Validate public source permissions and approvals.
+- [ ] Establish durable raw-data retention and backup policies.
+- [ ] Complete performance and recovery testing before public launch.
