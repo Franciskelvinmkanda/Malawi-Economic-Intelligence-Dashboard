@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - phase-1-2-foundation-data-pipeline
+      - feat/meid-economic-dashboard-frontend
   pull_request:
     branches:
       - main
