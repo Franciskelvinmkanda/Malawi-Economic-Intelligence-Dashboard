@@ -24,7 +24,7 @@ Django remains the only application API and owns ingestion and business logic. T
 - A manual Neon snapshot was created and restored to a separate verification branch. All operational table counts matched the source snapshot. The snapshot is retained until 17 January 2027.
 - Scheduled snapshot creation is not enabled for this Neon project plan. An independent off-provider backup remains outstanding.
 - All four registered sources remain in `review` status. The API intentionally returns empty public collections until dataset-level reuse and redistribution checks are completed.
-- The repository does not yet contain a React frontend. Dashboard implementation waits for the agreed visual reference.
+- The React + TypeScript dashboard is implemented in `frontend/`. It is not deployed yet; create a separate Vercel project with Root Directory `frontend`.
 - No production custom domain has been provided or connected to Cloudflare.
 - Existing Supabase remains available for rollback. Do not delete it until independent backup and final cutover checks are complete.
 
@@ -65,7 +65,7 @@ The Vercel project has separate Preview and Production values for:
 
 Preview uses the separate Neon `vercel-preview` branch. Production uses the Neon `main` branch. Never expose `DATABASE_URL` or `DJANGO_SECRET_KEY` to the browser or prefix them with `VITE_` or `NEXT_PUBLIC_`.
 
-The project has no React frontend yet. When it is added, deploy it as a second Vercel project from the same Git repository using the frontend subdirectory as its root directory. Set the browser-visible API base URL to the public HTTPS API origin only and configure exact CORS origins.
+The React frontend is deployed separately from the Django API. Create a second Vercel project from this repository with Root Directory `frontend`. Set `VITE_API_BASE_URL=https://malawi-economic-intelligence-dashbo.vercel.app`. Add the exact frontend production origin to the Django API project's `DJANGO_CORS_ALLOWED_ORIGINS` and redeploy the API. Never expose database credentials or Django secrets to the browser.
 
 ## Neon database and ingestion
 

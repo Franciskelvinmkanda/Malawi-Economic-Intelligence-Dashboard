@@ -56,7 +56,7 @@
 - [x] Add explicit origin allowlisting for browser API access.
 - [x] Verify production API health and all read-only route responses against Neon. Data routes currently return empty collections because every source remains under review.
 - [ ] Approve and publish only sources whose dataset-level reuse and redistribution terms have been confirmed.
-- [ ] Build React interface based on the user's supplied visual reference.
+- [x] Implement the React + TypeScript dashboard based on the approved visual direction, with source-aware empty states and live API integration.
 - [ ] Build historical explorer and download tools.
 - [ ] Add freshness states, source/methodology panel, missing-data states and regional comparisons.
 
@@ -77,7 +77,7 @@
 - [x] Document Vercel deployment, environment variables and Cloudflare edge configuration.
 - [x] Verify Neon through the manual GitHub Actions workflow.
 - [x] Configure Vercel production and preview environment variables and deploy the Django API.
-- [ ] Build and deploy the React frontend to Vercel after the visual design is approved.
+- [x] Implement the React frontend in `frontend/` with a separate Vercel project deployment documented.\n- [ ] Create the separate Vercel frontend project, set `VITE_API_BASE_URL`, configure exact API CORS origin and verify production.
 - [ ] Connect custom domains through Cloudflare and verify DNS, TLS and edge rules.
 - [ ] Add API rate limiting and operational monitoring.
 - [ ] Validate public source permissions and approvals.
