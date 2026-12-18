@@ -1,164 +1,50 @@
-import { Component, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
-import {
-  Activity, ArrowDownRight, ArrowUpRight, BarChart3, Bell, BookOpen, CalendarDays,
-  CheckCircle2, ChevronRight, CircleHelp, Clock3, Database, Download, ExternalLink,
-  FileText, Globe2, LayoutDashboard, LineChart, Menu, RefreshCw, Search, ShieldCheck,
-  Sprout, TrendingUp, Wallet, X
-} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Bell, CalendarDays, ChevronDown, Clock3, Database, Download, Globe2, Home, Leaf, LineChart, Menu, RefreshCw, Search, ShieldCheck, Ship, TrendingUp, Wallet, X, FileText, Settings, ChartNoAxesCombined } from "lucide-react";
 
-type Page<T> = { count: number; results: T[]; next?: string | null };
-type Source = { id: number; name: string; institution: string; base_url: string; licence: string; terms_url: string };
-type Indicator = { id: number; code: string; name: string; category: string; description: string; unit: string; methodology_url: string };
-type Series = { id: number; country_code: string; frequency: string; indicator_code: string; indicator_name: string; unit: string; source_name: string };
-type Observation = {
-  id: number; series_id: number; indicator_code: string; indicator_name: string; unit: string;
-  frequency: string; period_start: string; period_end: string; value: string | null;
-  source_published_at: string | null; retrieved_at: string; source_url: string;
-  source_name: string; source_status: string; is_derived: boolean;
-};
-type Health = { status: string; service: string; database: string; timestamp: string };
-type Data = { health: Health | null; sources: Source[]; indicators: Indicator[]; series: Series[]; observations: Observation[]; error: string | null };
-const API = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
-const empty: Data = { health: null, sources: [], indicators: [], series: [], observations: [], error: null };
-async function get<T>(path: string): Promise<T> {
-  const response = await fetch(`${API}/api/${path}`, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw new Error(`API request failed (${response.status})`);
-  return response.json() as Promise<T>;
-}
-const frequency = (value: string) => ({ D: "Daily", W: "Weekly", M: "Monthly", Q: "Quarterly", A: "Annual" } as Record<string,string>)[value] || value;
-const date = (value?: string | null) => {
-  if (!value) return "Not yet published";
-  const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? value : new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}).format(parsed);
-};
-const number = (value: string | null, unit: string) => value === null ? "Unavailable" : `${new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(value))}${unit ? ` ${unit}` : ""}`;
-
-function ErrorBoundary({children}: {children: ReactNode}) {
-  return <Boundary>{children}</Boundary>;
-}
-class Boundary extends Component<{children:ReactNode},{error:string|null}> {
-  state={error:null as string|null};
-  static getDerivedStateFromError(error:Error){return {error:error.message || "Unexpected rendering error"};}
-  componentDidCatch(error:Error, info:ErrorInfo){console.error("MEID dashboard error",error,info);}
-  render(){
-    if(this.state.error) return <main className="fatal"><div><ShieldCheck/><h1>MEID could not load this view</h1><p>{this.state.error}</p><button onClick={()=>window.location.reload()}>Reload dashboard</button></div></main>;
-    return this.props.children;
-  }
-}
-function EmptyChart({title="No approved observations yet"}:{title?:string}) {
-  return <div className="empty-chart"><div className="empty-chart-mark"><LineChart size={23}/></div><strong>{title}</strong><p>Historical trends will appear here when the source data is cleared for public use.</p><span>NO PUBLIC DATA AVAILABLE</span></div>;
-}
-function Trend({items}:{items:Observation[]}) {
-  const points=useMemo(()=>items.filter(x=>x.value!==null && Number.isFinite(Number(x.value))).sort((a,b)=>a.period_start.localeCompare(b.period_start)).slice(-36),[items]);
-  if(points.length<2) return <EmptyChart/>;
-  const vals=points.map(x=>Number(x.value)), min=Math.min(...vals), max=Math.max(...vals), spread=max-min||1;
-  const xy=vals.map((v,i)=>({x:10+i/(vals.length-1)*580,y:166-(v-min)/spread*130}));
-  const path=xy.map((p,i)=>`${i?"L":"M"} ${p.x} ${p.y}`).join(" ");
-  return <div className="trend-chart"><svg viewBox="0 0 600 190" role="img" aria-label="Verified historical data trend">{[30,75,120,165].map(y=><line key={y} x1="8" x2="592" y1={y} y2={y} className="gridline"/>)}<path d={path} className="trend-line"/>{xy.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="3" className="trend-point"/>)}</svg><div className="axis"><span>{date(points[0].period_start)}</span><span>{date(points[points.length-1].period_end)}</span></div></div>;
-}
-function Metric({title,icon:Icon,observation,source}:{title:string;icon:typeof TrendingUp;observation?:Observation;source:string}) {
-  return <article className="metric"><div className="metric-head"><span>{title}</span><i><Icon size={17}/></i></div><strong className={observation?"metric-value":"metric-unavailable"}>{observation?number(observation.value,observation.unit):"Awaiting data"}</strong><div className="metric-bottom"><span>{observation?date(observation.period_end):source}</span><span className="pending"> {observation?"Latest":"Under review"}</span></div></article>;
-}
-function AppView() {
-  const [data,setData]=useState<Data>(empty);
-  const [loading,setLoading]=useState(true);
-  const [checked,setChecked]=useState<Date|null>(null);
-  const [view,setView]=useState("Overview");
-  const [mobile,setMobile]=useState(false);
-  const [query,setQuery]=useState("");
-  const [notice,setNotice]=useState(false);
-  const [selected,setSelected]=useState("");
-  const refresh=async()=>{
-    setLoading(true);
-    const results=await Promise.allSettled([
-      get<Health>("health/"),
-      get<Page<Source>>("v1/sources/?page_size=100"),
-      get<Page<Indicator>>("v1/indicators/?page_size=100"),
-      get<Page<Series>>("v1/series/?page_size=100"),
-      get<Page<Observation>>("v1/observations/?page_size=100")
-    ]);
-    const err=results.some(x=>x.status==="rejected");
-    setData({
-      health:results[0].status==="fulfilled"?results[0].value:null,
-      sources:results[1].status==="fulfilled"?results[1].value.results:[],
-      indicators:results[2].status==="fulfilled"?results[2].value.results:[],
-      series:results[3].status==="fulfilled"?results[3].value.results:[],
-      observations:results[4].status==="fulfilled"?results[4].value.results:[],
-      error:err?"One or more API services could not be reached. Retry to check the connection.":null
-    });
-    setChecked(new Date()); setLoading(false);
-  };
-  useEffect(()=>{void refresh();},[]);
-  const latest=(terms:string[])=>data.observations.filter(o=>terms.some(t=>`${o.indicator_name} ${o.indicator_code}`.toLowerCase().includes(t))).sort((a,b)=>b.period_end.localeCompare(a.period_end))[0];
-  const filteredIndicators=data.indicators.filter(i=>`${i.name} ${i.code} ${i.category}`.toLowerCase().includes(query.toLowerCase()));
-  const activeSeries=data.series.find(s=>(!selected||s.indicator_code===selected)&&data.observations.filter(o=>o.series_id===s.id).length>1);
-  const trend=activeSeries?data.observations.filter(o=>o.series_id===activeSeries.id):[];
-  const nav=[
-    {label:"Overview",icon:LayoutDashboard},
-    {label:"Economic indicators",icon:Activity},
-    {label:"Data explorer",icon:BarChart3},
-    {label:"Sources & methodology",icon:BookOpen},
-    {label:"Reports",icon:FileText}
-  ];
-  const exportCsv=()=>{
-    const headers=["Indicator","Code","Value","Unit","Frequency","Period start","Period end","Source","Source URL","Retrieved at"];
-    const rows=data.observations.map(o=>[o.indicator_name,o.indicator_code,o.value??"",o.unit,frequency(o.frequency),o.period_start,o.period_end,o.source_name,o.source_url,o.retrieved_at]);
-    const csv=[headers,...rows].map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-    const a=document.createElement("a");a.href=url;a.download="meid-approved-observations.csv";a.click();URL.revokeObjectURL(url);
-  };
-  const exportStatus=()=>{
-    const rows=[["MEID data availability report"],["Generated",new Date().toISOString()],["API status",data.health?.status??"Not confirmed"],["Database",data.health?.database??"Not confirmed"],["Public indicators",data.indicators.length],["Public series",data.series.length],["Public observations",data.observations.length],["Sources returned by public API",data.sources.length],["Publication policy","Sources under review are not exposed publicly."]];
-    const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-    const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="meid-data-availability-report.csv";a.click();URL.revokeObjectURL(url);
-  };
-  const sourceRows=[
-    ["Reserve Bank of Malawi","Official exchange-rate releases","Exchange rates"],
-    ["National Statistical Office","Consumer price index","Inflation and prices"],
-    ["National Statistical Office","Merchandise trade statistics","Imports and exports"],
-    ["World Bank","World Development Indicators","Long-run development indicators"]
-  ];
-  const selectView=(v:string)=>{setView(v);setMobile(false);setNotice(false);};
-  return <div className="shell">
-    {mobile&&<button className="scrim" aria-label="Close menu" onClick={()=>setMobile(false)}/>}
-    <aside className={mobile?"sidebar open":"sidebar"}>
-      <div className="brand"><div className="brand-icon">M</div><div><b>MEID</b><small>MALAWI ECONOMIC INTELLIGENCE</small></div><button className="close-mobile" onClick={()=>setMobile(false)} aria-label="Close navigation"><X/></button></div>
-      <div className="nav-caption">WORKSPACE</div>
-      <nav>{nav.map(({label,icon:Icon})=><button key={label} className={view===label?"nav-link selected":"nav-link"} onClick={()=>selectView(label)}><Icon size={17}/><span>{label}</span>{view===label&&<i/>}</button>)}</nav>
-      <div className="side-rule"/>
-      <div className="nav-caption">COUNTRY PROFILE</div>
-      <div className="country"><span className="flag"><i/><i/><i/></span><b>Malawi</b><span className="country-code">MWI</span></div>
-      <div className="sidebar-bottom"><div className="integrity"><ShieldCheck size={18}/><div><b>Data integrity first</b><span>Every published figure is traceable to its source.</span></div></div><button className="nav-link help-link" onClick={()=>selectView("Help & documentation")}><CircleHelp size={17}/>Help & documentation</button><div className="profile"><div className="avatar">ME</div><div><b>MEID Research</b><span>Public workspace</span></div></div></div>
-    </aside>
-    <main className="main">
-      <header className="topbar"><div className="crumb"><button className="mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu/></button><span>Malawi</span><i>/</i><b>{view}</b></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>{setQuery(e.target.value);if(view==="Overview")setView("Economic indicators");}} placeholder="Search indicators" aria-label="Search indicators"/><kbd>⌘ K</kbd></label><div className="notice-wrap"><button className="notice-button" onClick={()=>setNotice(!notice)} aria-label="Notifications"><Bell size={17}/><i/></button>{notice&&<div className="notice-pop"><b>Platform notifications</b><p>No new publication alerts.</p><span>Alerts will appear when approved datasets are updated.</span></div>}</div><span className="top-divider"/><span className="language"><Globe2 size={15}/> EN</span></div></header>
-      <div className="content">
-        <div className="heading"><div><div className="eyebrow"><span/> NATIONAL ECONOMIC OVERVIEW</div><h1>{view==="Overview"?"Malawi Economic Intelligence":view}</h1><p>{view==="Overview"?"A clear view of Malawi's economy, backed by verified data.":view==="Economic indicators"?"Explore approved indicators and their publication status.":view==="Data explorer"?"Search and export source-traceable economic observations.":view==="Sources & methodology"?"Understand where data comes from and how it is reviewed.":view==="Reports"?"Download the currently available public data and status reports.":"How MEID publishes, validates and presents economic information."}</p></div><div className="heading-actions"><button className="btn-secondary" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15} className={loading?"spin":""}/>{loading?"Refreshing":"Refresh data"}</button><button className="btn-primary" onClick={view==="Reports"?exportStatus:exportCsv}><Download size={15}/>{view==="Reports"?"Export status":"Export data"}</button></div></div>
-        {data.error&&<div className="api-error"><CircleHelp size={16}/><span>{data.error}</span><button onClick={()=>void refresh()}>Retry</button></div>}
-        {view==="Overview"&&<>
-          <div className="publication"><div className="pub-icon"><ShieldCheck size={19}/></div><div><b>Verified data publication is in progress</b><p>Our source feeds are being reviewed for reuse and redistribution. Public figures will appear once those checks are complete.</p></div><span className="review-tag"><i/> SOURCE REVIEW</span></div>
-          <section className="block"><div className="section-title"><div><h2>Economic snapshot</h2><p>Latest approved observations across key indicators</p></div><span className="time-label"><CalendarDays size={14}/> Latest available</span></div>
-            <div className="metrics"><Metric title="Inflation" icon={TrendingUp} observation={latest(["inflation","consumer price","cpi"])} source="NSO consumer price index"/><Metric title="Exchange rate" icon={Wallet} observation={latest(["exchange rate","mwk","usd"])} source="RBM official rates"/><Metric title="Trade balance" icon={ArrowDownRight} observation={latest(["trade balance"])} source="NSO merchandise trade"/><Metric title="Agriculture" icon={Sprout} observation={latest(["agriculture","crop"])} source="Agriculture indicators"/></div>
-          </section>
-          <section className="primary-grid">
-            <article className="panel trend-panel"><div className="panel-title"><div><h3>Economic performance</h3><p>{activeSeries?.indicator_name||"Historical trend analysis"}</p></div><span className="time-label">All available history</span></div><div className="legend"><span><i/>Verified observations</span><span>Source: approved publishers</span></div><Trend items={trend}/><div className="panel-foot"><ShieldCheck size={14}/> Source frequency is preserved. No synthetic daily values.</div></article>
-            <article className="panel coverage"><div className="panel-title"><div><h3>Malawi economy at a glance</h3><p>Public data coverage</p></div><Globe2 size={17}/></div><div className="coverage-main"><b>{data.observations.length.toLocaleString("en-US")}</b><span>published observations</span></div><div className="coverage-row"><span><i className="dot amber"/>Indicators</span><b>{data.indicators.length}</b></div><div className="coverage-row"><span><i className="dot blue"/>Data series</span><b>{data.series.length}</b></div><div className="coverage-row"><span><i className="dot green"/>Public sources</span><b>{data.sources.length}</b></div><div className="coverage-note"><Clock3 size={14}/> Coverage grows as data is approved.</div></article>
-          </section>
-          <section className="secondary-grid">
-            <article className="panel"><div className="panel-title"><div><h3>Source registry</h3><p>Official publishers in the MEID pipeline</p></div><button className="inline-action" onClick={()=>selectView("Sources & methodology")}>View sources <ChevronRight size={14}/></button></div><div className="source-list">{sourceRows.map(([name,detail,category])=><div className="source-item" key={name+detail}><div className="source-symbol"><Database size={16}/></div><div><b>{name}</b><span>{detail}</span></div><em>Under review</em></div>)}</div><div className="small-note"><ShieldCheck size={14}/> Under-review sources are not published through the public API.</div></article>
-            <article className="panel"><div className="panel-title"><div><h3>Platform status</h3><p>API and database connectivity</p></div><span className={data.health?.status==="ok"?"health healthy":"health"}><i/>{data.health?.status==="ok"?"Operational":loading?"Checking":"Not confirmed"}</span></div><div className="service"><span><Activity size={15}/>MEID API</span><b>{data.health?.status==="ok"?"Connected":"Not confirmed"}</b></div><div className="service"><span><Database size={15}/>Neon database</span><b>{data.health?.database==="connected"?"Connected":"Not confirmed"}</b></div><div className="service"><span><ShieldCheck size={15}/>Publication gate</span><b className="gold">Active</b></div><div className="last-check"><Clock3 size={14}/>Last checked {checked?checked.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"—"}</div><button className="inline-action" onClick={()=>void refresh()}>Check services <ArrowUpRight size={14}/></button></article>
-          </section>
-        </>}
-        {view==="Economic indicators"&&<section className="panel full-panel"><div className="panel-title"><div><h3>Indicator catalogue</h3><p>{data.indicators.length} indicators currently approved for public access</p></div><span className="review-tag"><i/> PUBLICATION CONTROL</span></div>{data.indicators.length?<div className="table-scroll"><table><thead><tr><th>Indicator</th><th>Category</th><th>Unit</th><th>Code</th></tr></thead><tbody>{filteredIndicators.map(i=><tr key={i.id}><td><b>{i.name}</b><small>{i.description}</small></td><td>{i.category}</td><td>{i.unit}</td><td>{i.code}</td></tr>)}</tbody></table></div>:<EmptyState title="No indicators are publicly approved yet" body="The research database contains a catalogue, but the public API only exposes indicators after their source and reuse conditions are approved."/>}</section>}
-        {view==="Data explorer"&&<section className="panel full-panel"><div className="panel-title"><div><h3>Observation explorer</h3><p>Search, inspect and export published observations</p></div><button className="btn-secondary" onClick={exportCsv}><Download size={14}/>Download CSV</button></div><div className="filter-bar"><label><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Filter by indicator, code or category"/></label><select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">All indicators</option>{data.indicators.map(i=><option key={i.id} value={i.code}>{i.name}</option>)}</select></div>{data.observations.length?<div className="table-scroll"><table><thead><tr><th>Indicator</th><th>Value</th><th>Frequency</th><th>Period</th><th>Source</th></tr></thead><tbody>{data.observations.filter(o=>`${o.indicator_name} ${o.indicator_code}`.toLowerCase().includes(query.toLowerCase())&&(!selected||o.indicator_code===selected)).map(o=><tr key={o.id}><td><b>{o.indicator_name}</b><small>{o.indicator_code}</small></td><td>{number(o.value,o.unit)}</td><td>{frequency(o.frequency)}</td><td>{date(o.period_start)} – {date(o.period_end)}</td><td>{o.source_name}</td></tr>)}</tbody></table></div>:<EmptyState title="No public observations available" body="This is an intentional publication gate, not a loading failure. Data will appear here after source permissions are approved."/>}</section>}
-        {view==="Sources & methodology"&&<section className="panel full-panel"><div className="panel-title"><div><h3>Official source registry</h3><p>Publishers feeding the national economic intelligence pipeline</p></div><span className="review-tag"><i/> 4 SOURCES UNDER REVIEW</span></div><div className="registry-grid">{sourceRows.map(([name,detail,category])=><article className="registry-card" key={name+detail}><div className="source-symbol"><Database size={18}/></div><span className="status-review">Under review</span><h4>{name}</h4><p>{detail}</p><small>{category}</small></article>)}</div><div className="method-note"><ShieldCheck size={18}/><div><b>Publication and data-quality policy</b><p>Each dataset is checked for publisher authority, reuse and redistribution terms, source frequency, observation period, units, revisions and retrieval history. Provisional or delayed observations are labelled. Data is not published until the source review is complete.</p></div></div></section>}
-        {view==="Reports"&&<section className="report-grid"><article className="panel report-card"><div className="report-icon"><FileText/></div><h3>Public observations export</h3><p>Download all currently approved observations as a CSV file. The file contains headers even when no observations have been approved yet.</p><button className="btn-primary" onClick={exportCsv}><Download size={15}/>Download observations CSV</button></article><article className="panel report-card"><div className="report-icon"><BarChart3/></div><h3>Data availability report</h3><p>Export a compact report with API health, database connectivity, public catalogue counts and publication status.</p><button className="btn-primary" onClick={exportStatus}><Download size={15}/>Download status report</button></article></section>}
-        {view==="Help & documentation"&&<section className="panel full-panel"><h3>Using the MEID dashboard</h3><div className="help-list"><div><b>Where do the figures come from?</b><p>MEID uses official publisher feeds and documented international datasets. Every released observation retains its source and reference period.</p></div><div><b>Why are some values unavailable?</b><p>Data remains hidden until source authority and redistribution conditions are reviewed. An unavailable value is not a zero.</p></div><div><b>How often is data updated?</b><p>Updates follow each publisher's original release frequency. Monthly or annual data is never converted into invented daily values.</p></div><div><b>Can I download the data?</b><p>Use Reports or Data explorer to export approved public observations and data-availability information.</p></div></div></section>}
-        <footer className="footer"><span>© 2026 Malawi Economic Intelligence Dashboard</span><span><i/> Built on verified sources <i/> Methodology-led research</span></footer>
-      </div>
-    </main>
-  </div>;
-}
-export default function App(){return <ErrorBoundary><AppView/></ErrorBoundary>;}
-
-function EmptyState({title,body}:{title:string;body:string}){return <div className="empty-state"><div><ShieldCheck size={24}/></div><h3>{title}</h3><p>{body}</p></div>}
+type Page<T>={count:number;results:T[];next?:string|null};
+type Source={id:number;name:string;institution:string;base_url:string;licence:string;terms_url:string};
+type Indicator={id:number;code:string;name:string;category:string;description:string;unit:string;methodology_url:string};
+type Series={id:number;country_code:string;frequency:string;indicator_code:string;indicator_name:string;unit:string;source_name:string};
+type Observation={id:number;series_id:number;indicator_code:string;indicator_name:string;unit:string;frequency:string;period_start:string;period_end:string;value:string|null;source_published_at:string|null;retrieved_at:string;source_url:string;source_name:string;source_status:string;is_derived:boolean};
+type Health={status:string;service:string;database:string;timestamp:string};
+type Data={health:Health|null;sources:Source[];indicators:Indicator[];series:Series[];observations:Observation[];error:string|null};
+const API=(import.meta.env.VITE_API_BASE_URL||"").replace(/\/$/,"");
+const empty:Data={health:null,sources:[],indicators:[],series:[],observations:[],error:null};
+async function get<T>(path:string):Promise<T>{const r=await fetch(`${API}/api/${path}`,{headers:{Accept:"application/json"}});if(!r.ok)throw new Error(`API request failed (${r.status})`);return r.json() as Promise<T>;}
+const fmtDate=(v?:string|null)=>{if(!v)return "Not yet published";const d=new Date(v);return Number.isNaN(d.getTime())?v:new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}).format(d);};
+const fmtNum=(v:string|null,u:string)=>v===null?"Unavailable":`${new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(Number(v))}${u?` ${u}`:""}`;
+const freq=(v:string)=>({D:"Daily",W:"Weekly",M:"Monthly",Q:"Quarterly",A:"Annual"} as Record<string,string>)[v]||v;
+function Empty({title="No approved data available",detail="This panel will populate when the underlying source is approved for public release."}:{title?:string;detail?:string}){return <div className="ref-empty"><div className="ref-empty-icon"><LineChart size={20}/></div><b>{title}</b><p>{detail}</p></div>;}
+function MalawiMap(){return <svg className="malawi-map" viewBox="0 0 100 230" role="img" aria-label="Outline map of Malawi"><path d="M47 4 58 16 53 34 64 49 59 65 67 83 58 102 63 120 54 139 59 156 49 176 52 193 39 218 31 204 35 186 25 170 31 151 25 135 33 115 26 98 37 81 30 63 41 47 35 31 45 18Z" fill="#2879bd" stroke="#62b4ed" strokeWidth="2"/><path d="M47 8 43 34 49 56 41 82 48 105 40 131 47 154 38 183" fill="none" stroke="#a9dcff" strokeOpacity=".55" strokeWidth="2"/></svg>;}
+function App(){const [data,setData]=useState<Data>(empty);const [loading,setLoading]=useState(true);const [view,setView]=useState("Overview");const [query,setQuery]=useState("");const [period,setPeriod]=useState("12M");const [dateRange,setDateRange]=useState("12M");const [notice,setNotice]=useState(false);const [mobile,setMobile]=useState(false);const [selected,setSelected]=useState("");
+const refresh=async()=>{setLoading(true);const r=await Promise.allSettled([get<Health>("health/"),get<Page<Source>>("v1/sources/?page_size=100"),get<Page<Indicator>>("v1/indicators/?page_size=100"),get<Page<Series>>("v1/series/?page_size=100"),get<Page<Observation>>("v1/observations/?page_size=100")]);setData({health:r[0].status==="fulfilled"?r[0].value:null,sources:r[1].status==="fulfilled"?r[1].value.results:[],indicators:r[2].status==="fulfilled"?r[2].value.results:[],series:r[3].status==="fulfilled"?r[3].value.results:[],observations:r[4].status==="fulfilled"?r[4].value.results:[],error:r.some(x=>x.status==="rejected")?"Some MEID services could not be reached. Retry to check the connection.":null});setLoading(false);};
+useEffect(()=>{void refresh();},[]);
+const latest=(terms:string[])=>data.observations.filter(o=>terms.some(t=>`${o.indicator_name} ${o.indicator_code}`.toLowerCase().includes(t))).sort((a,b)=>b.period_end.localeCompare(a.period_end))[0];
+const sorted=[...data.observations].filter(o=>o.value!==null).sort((a,b)=>a.period_start.localeCompare(b.period_start));
+const filtered=sorted.filter(o=>!selected||o.indicator_code===selected);
+const chartItems=filtered.slice(-(period==="12M"?12:period==="24M"?24:60));
+const sources=data.sources.length?data.sources.map(s=>s.institution||s.name):["Reserve Bank of Malawi","National Statistical Office","World Bank"];
+const nav=[["Overview",Home],["Economy",ChartNoAxesCombined],["Prices",TrendingUp],["Trade",Ship],["Agriculture",Leaf],["Markets",Wallet],["Reports",FileText],["Settings",Settings]] as const;
+const go=(v:string)=>{setView(v);setMobile(false);setNotice(false);};
+const exportCsv=()=>{const rows=[["Indicator","Code","Value","Unit","Frequency","Period start","Period end","Source","Source URL","Retrieved at"],...data.observations.map(o=>[o.indicator_name,o.indicator_code,o.value??"",o.unit,freq(o.frequency),o.period_start,o.period_end,o.source_name,o.source_url,o.retrieved_at])];const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");const u=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));const a=document.createElement("a");a.href=u;a.download="meid-approved-observations.csv";a.click();URL.revokeObjectURL(u);};
+const sectorData=useMemo(()=>{const groups=new Map<string,Observation>();for(const o of data.observations){const cat=data.indicators.find(i=>i.code===o.indicator_code)?.category||"";if(/agri|manufact|service|mining/i.test(cat)&&o.value!==null){const old=groups.get(cat);if(!old||o.period_end>old.period_end)groups.set(cat,o);}}return [...groups.entries()];},[data]);
+const recent=[...data.observations].sort((a,b)=>b.retrieved_at.localeCompare(a.retrieved_at)).filter((o,i,a)=>a.findIndex(x=>x.source_name===o.source_name)===i).slice(0,4);
+const metrics=[{title:"Inflation Rate",icon:TrendingUp,item:latest(["inflation","consumer price","cpi"]),source:"NSO consumer price index",tone:"blue"},{title:"MWK / USD",icon:Wallet,item:latest(["exchange rate","mwk","usd"]),source:"RBM official rates",tone:"amber"},{title:"Trade Balance",icon:Ship,item:latest(["trade balance"]),source:"NSO merchandise trade",tone:"green"},{title:"Agriculture Output",icon:Leaf,item:latest(["agriculture","crop"]),source:"Agriculture indicators",tone:"purple"}];
+return <div className="ref-shell">{mobile&&<button className="ref-scrim" onClick={()=>setMobile(false)} aria-label="Close navigation"/>}
+<aside className={mobile?"ref-sidebar mobile-open":"ref-sidebar"}><div className="ref-brand"><div className="ref-mark"><BarChart3 size={29}/></div><b>MEID</b><span>Malawi Economic<br/>Intelligence Dashboard</span><button className="ref-close" onClick={()=>setMobile(false)}><X/></button></div><nav className="ref-nav">{nav.map(([label,Icon])=><button key={label} className={view===label?"active":""} onClick={()=>go(label)}><Icon size={18}/>{label}</button>)}</nav><div className="ref-side-landscape"><div className="ref-country"><span className="ref-flag"><i/><i/><i/></span><div><b>Malawi</b><small>Data for a stronger<br/>economy</small></div></div></div></aside>
+<main className="ref-main"><header className="ref-topbar"><button className="ref-mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu/></button><label className="ref-search"><Search size={18}/><input value={query} onChange={e=>{setQuery(e.target.value);if(view==="Overview")setView("Economy");}} placeholder="Search indicators..."/></label><div className="ref-top-controls"><label className="ref-date"><CalendarDays size={17}/><select value={dateRange} onChange={e=>{setDateRange(e.target.value);setPeriod(e.target.value);}}><option value="12M">Last 12 months</option><option value="24M">Last 24 months</option><option value="5Y">Last 5 years</option><option value="ALL">All available data</option></select><ChevronDown size={14}/></label><span className="ref-language"><Globe2 size={16}/> EN <ChevronDown size={13}/></span><button className="ref-avatar" aria-label="Public workspace">ME</button><button className="ref-notice" onClick={()=>setNotice(!notice)} aria-label="Notifications"><Bell size={18}/>{notice&&<span className="ref-notice-pop">No new publication alerts.</span>}</button></div></header>
+<div className="ref-content"><section className="ref-hero"><div className="ref-hero-copy"><h1>Malawi Economic Intelligence Dashboard</h1><p>Real-time insights. Data-driven decisions.</p></div><div className="ref-hero-status"><span className={data.health?.status==="ok"?"ok":""}/>{data.health?.status==="ok"?"API connected":"Data publication under review"}</div></section>
+{data.error&&<div className="ref-error">{data.error}<button onClick={()=>void refresh()}>Retry</button></div>}
+{view==="Overview"?<>
+<section className="ref-metrics">{metrics.map(({title,icon:Icon,item,source,tone})=><article className="ref-metric" key={title}><div className="ref-metric-icon ${tone}"><Icon size={22}/></div><div className="ref-metric-content"><span>{title}</span><strong>{item?fmtNum(item.value,item.unit):"Awaiting data"}</strong><small>{item?`${fmtDate(item.period_end)} · ${item.source_name}`:source+" · Under review"}</small></div><div className="ref-spark ${tone}"><svg viewBox="0 0 100 32"><path d="M2 25 C14 21 18 23 25 15 S38 25 47 12 60 18 68 8 83 14 98 3" fill="none" stroke="currentColor" strokeWidth="2.5"/></svg></div></article>)}</section>
+<section className="ref-dashboard-grid"><article className="ref-panel ref-trends"><div className="ref-panel-head"><div><h2><BarChart3/> Economic Trends</h2><p>Historical performance of key economic indicators</p></div><div className="ref-period">{["12M","24M","5Y"].map(p=><button key={p} className={period===p?"chosen":""} onClick={()=>setPeriod(p)}>{p}</button>)}</div></div><div className="ref-chart-legend"><span><i className="yellow"/>Selected indicator</span><span>{selected||"All available observations"}</span><select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">All indicators</option>{data.indicators.map(i=><option value={i.code} key={i.id}>{i.name}</option>)}</select></div>{chartItems.length>1?<div className="ref-chart"><svg viewBox="0 0 650 230" preserveAspectRatio="none" role="img" aria-label="Historical indicator trend">{[25,70,115,160,205].map(y=><line key={y} x1="35" x2="640" y1={y} y2={y} className="ref-gridline"/>)}{(()=>{const vals=chartItems.map(o=>Number(o.value));const min=Math.min(...vals),max=Math.max(...vals),spread=max-min||1;const pts=vals.map((v,i)=>({x:38+i/(vals.length-1)*596,y:203-(v-min)/spread*170}));return <><path d={pts.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ")} className="ref-chart-line"/>{pts.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r="3.5" className="ref-chart-dot"/>)}</>;})()}</svg><div className="ref-chart-axis"><span>{fmtDate(chartItems[0].period_start)}</span><span>{fmtDate(chartItems[chartItems.length-1].period_end)}</span></div></div>:<Empty title="Economic trends will appear here" detail="No approved historical observations are currently available. Source review is still in progress."/>}<div className="ref-chart-foot"><ShieldCheck size={14}/> Source frequency is preserved. No synthetic daily values.</div></article>
+<article className="ref-panel ref-sectors"><div className="ref-panel-head"><div><h2><ChartNoAxesCombined/> Key Sectors Performance</h2><p>Latest approved sector indicators</p></div></div>{sectorData.length?<div className="ref-bars">{sectorData.slice(0,4).map(([name,o],i)=><div className="ref-bar" key={name}><b>{fmtNum(o.value,o.unit)}</b><span style={{height:`${35+Math.min(60,Math.abs(Number(o.value))*2)}%`}} className={["bar-green","bar-blue","bar-gold","bar-purple"][i]}/><small>{name}</small></div>)}</div>:<Empty title="Sector data under review" detail="Sector comparisons will appear when comparable official indicators are approved."/>}</article>
+<article className="ref-panel ref-insights"><div className="ref-panel-head"><div><h2><span className="ref-bulb">✦</span> Key Insights</h2><p>Evidence-led updates</p></div></div><div className="ref-insight-list">{recent.length?recent.slice(0,3).map((o,i)=><div className="ref-insight" key={o.id}><span className={["insight-gold","insight-blue","insight-green"][i]}>↗</span><div><b>{o.indicator_name}</b><p>Latest observation: {fmtNum(o.value,o.unit)} for {fmtDate(o.period_end)}.</p><small>{o.source_name}</small></div></div>):<Empty title="No verified insights yet" detail="Insights will be generated from approved observations, never from placeholder statistics."/>}</div></article>
+</section>
+<section className="ref-lower-grid"><article className="ref-panel ref-economy"><div className="ref-panel-head"><div><h2>Malawi Economy at a Glance</h2><p>National data coverage</p></div></div><div className="ref-economy-body"><MalawiMap/><div className="ref-facts"><div><span>Published indicators</span><b>{data.indicators.length}</b></div><div><span>Data series</span><b>{data.series.length}</b></div><div><span>Observations</span><b>{data.observations.length}</b></div><div><span>Currency</span><b>Malawi Kwacha (MWK)</b></div></div></div></article>
+<article className="ref-panel ref-updates"><div className="ref-panel-head"><div><h2><Clock3/> Recent Data Updates</h2><p>Latest provider retrievals</p></div><button className="ref-view-all" onClick={()=>go("Reports")}>View All →</button></div>{recent.length?<div className="ref-update-list">{recent.map(o=><div key={o.id}><i/><span>{o.source_name}</span><time>{fmtDate(o.retrieved_at)}</time></div>)}</div>:<Empty title="No public data updates" detail="Retrieval history will be shown here when approved observations are released."/>}</article>
+<article className="ref-feature"><div><span>MEID · MALAWI</span><h2>Building a Data-Driven Malawi</h2><p>Better data. Stronger decisions.</p><button onClick={()=>go("Reports")}>Explore Reports <ArrowUpRight size={15}/></button></div></article></section>
+</>:<section className="ref-panel ref-other"><div className="ref-panel-head"><div><h2>{view}</h2><p>Explore verified Malawi economic information</p></div><button className="ref-action" onClick={()=>void refresh()} disabled={loading}><RefreshCw size={15}/> Refresh</button></div>{view==="Reports"? <><p className="ref-description">Download source-traceable observations currently approved for public access. No under-review figures are included.</p><button className="ref-export" onClick={exportCsv}><Download size={16}/> Export approved observations (CSV)</button></>:view==="Settings"?<p className="ref-description">Public workspace settings. Language: English. Country: Malawi.</p>:<><label className="ref-filter"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Filter indicators..."/></label>{data.indicators.filter(i=>`${i.name} ${i.code} ${i.category}`.toLowerCase().includes(query.toLowerCase())).length?<div className="ref-table-wrap"><table><thead><tr><th>Indicator</th><th>Category</th><th>Unit</th><th>Code</th></tr></thead><tbody>{data.indicators.filter(i=>`${i.name} ${i.code} ${i.category}`.toLowerCase().includes(query.toLowerCase())).map(i=><tr key={i.id}><td>{i.name}</td><td>{i.category}</td><td>{i.unit}</td><td>{i.code}</td></tr>)}</tbody></table></div>:<Empty title="No indicators approved for public access" detail="The public catalogue only shows indicators whose source and reuse conditions have been cleared."/>}</>}</section>}
+<footer className="ref-footer"><span>MEID · v1.0.0 <i/> Source: RBM, NSO, World Bank</span><span><i className={data.health?.status==="ok"?"live":""}/> {data.health?.status==="ok"?"API connected":"Publication review in progress"}</span><span>Powered by Open Data for Malawi <b className="ref-mini-flag">MW</b></span></footer>
+</div></main></div>}
+export default App;
