@@ -21,8 +21,8 @@ const refresh=async()=>{setLoading(true);const r=await Promise.allSettled([get<H
 useEffect(()=>{void refresh();},[]);
 const latest=(terms:string[])=>data.observations.filter(o=>terms.some(t=>`${o.indicator_name} ${o.indicator_code}`.toLowerCase().includes(t))).sort((a,b)=>b.period_end.localeCompare(a.period_end))[0];
 const sorted=[...data.observations].filter(o=>o.value!==null).sort((a,b)=>a.period_start.localeCompare(b.period_start));
-const filtered=sorted.filter(o=>!selected||o.indicator_code===selected);
-const chartItems=filtered.slice(-(period==="12M"?12:period==="24M"?24:60));
+const activeSeries=data.series.find(s=>(!selected||s.indicator_code===selected)&&data.observations.filter(o=>o.series_id===s.id&&o.value!==null).length>1);
+const chartItems=activeSeries?sorted.filter(o=>o.series_id===activeSeries.id).slice(-(period==="12M"?12:period==="24M"?24:60)):[];
 const sources=data.sources.length?data.sources.map(s=>s.institution||s.name):["Reserve Bank of Malawi","National Statistical Office","World Bank"];
 const nav=[["Overview",Home],["Economy",ChartNoAxesCombined],["Prices",TrendingUp],["Trade",Ship],["Agriculture",Leaf],["Markets",Wallet],["Reports",FileText],["Settings",Settings]] as const;
 const go=(v:string)=>{setView(v);setMobile(false);setNotice(false);};
