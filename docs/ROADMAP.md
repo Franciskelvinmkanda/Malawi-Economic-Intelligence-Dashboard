@@ -11,8 +11,10 @@
 - [x] Configure environment-based PostgreSQL connection settings with SSL.
 - [x] Create dedicated Neon project and transfer the schema, catalogue, observations and audit history.
 - [x] Verify source/target row counts and row-level checksums for all eight tables, foreign-key integrity, constraints, indexes and identity sequences.
-- [ ] Complete Django runtime and GitHub Actions connection-string cutover to Neon.
-- [ ] Configure independent database backups and test a restore.
+- [x] Complete Django runtime and GitHub Actions connection-string cutover to Neon.
+- [x] Create a manual Neon snapshot and restore it to a separate branch; verified all seven operational table counts and migration history.
+- [ ] Configure an independent off-provider database backup and recurring automated restore tests. The current Neon plan does not enable scheduled snapshot creation.
+- [x] Archive ingestion responses as GitHub Actions artifacts for 90 days.
 - [ ] Configure a cost-approved durable raw-data archive.
 
 ## Phase 2 — Initial data pipeline
@@ -28,7 +30,7 @@
 - [x] Add parser, HTTP-client, revision and database-backed ingestion-command tests.
 - [x] Run GitHub Actions checks for compilation, migration consistency, migrations, tests and Django system checks.
 - [x] Successfully ingest all six initial World Bank indicators into the source database.
-- [ ] Re-run World Bank ingestion against Neon after cutover and verify idempotency.
+- [x] Re-run all six World Bank indicators against Neon; all six runs succeeded and returned 396 provider records with zero duplicate inserts or revisions.
 - [ ] Confirm dataset-specific publication/vintage timestamps and formal plausibility thresholds for each selected series.
 
 ## Phase 3 — Primary Malawi sources
@@ -41,7 +43,7 @@
 - [x] Verify live RBM ingestion: 38 currencies × 3 rate types = 114 daily observations.
 - [x] Implement and live-validate NSO monthly headline, food and non-food CPI connector.
 - [x] Implement and live-validate NSO monthly merchandise trade connector, preserving provisional status and FOB/CIF valuation basis.
-- [ ] Re-run RBM, NSO CPI and NSO trade ingestion against Neon after cutover and verify idempotency.
+- [x] Re-run RBM, NSO CPI and NSO trade ingestion against Neon. RBM inserted 114 new observations; NSO CPI and trade revalidated their existing 39 records each without duplicates.
 - [ ] Review RBM and NSO reuse/redistribution terms before public redistribution.
 - [ ] Implement additional official Malawi GDP, agriculture, fiscal and monetary datasets.
 
@@ -52,7 +54,8 @@
 - [x] Enforce public source approval gate; under-review and rejected sources are not exposed.
 - [x] Add API tests for approval filtering, provenance, latest values and invalid query parameters.
 - [x] Add explicit origin allowlisting for browser API access.
-- [ ] Complete live API verification against Neon after application cutover.
+- [x] Verify production API health and all read-only route responses against Neon. Data routes currently return empty collections because every source remains under review.
+- [ ] Approve and publish only sources whose dataset-level reuse and redistribution terms have been confirmed.
 - [ ] Build React interface based on the user's supplied visual reference.
 - [ ] Build historical explorer and download tools.
 - [ ] Add freshness states, source/methodology panel, missing-data states and regional comparisons.
@@ -72,8 +75,8 @@
 - [x] Add production proxy/TLS settings and explicit CORS configuration.
 - [x] Add a manual Neon readiness and read-only API smoke-check workflow.
 - [x] Document Vercel deployment, environment variables and Cloudflare edge configuration.
-- [ ] Verify Neon through the manual GitHub Actions workflow.
-- [ ] Configure Vercel production and preview environment variables and deploy the Django API.
+- [x] Verify Neon through the manual GitHub Actions workflow.
+- [x] Configure Vercel production and preview environment variables and deploy the Django API.
 - [ ] Build and deploy the React frontend to Vercel after the visual design is approved.
 - [ ] Connect custom domains through Cloudflare and verify DNS, TLS and edge rules.
 - [ ] Add API rate limiting and operational monitoring.
