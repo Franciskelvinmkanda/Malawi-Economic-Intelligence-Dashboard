@@ -78,7 +78,7 @@ Do not run two ingestion systems against different databases during the cutover.
 
 ## 4. Deploy the Django application on Vercel
 
-Vercel's native Python runtime supports Django and detects the project from `manage.py`, `WSGI_APPLICATION` and the Python dependencies. The repository does not need a custom server command or a Render service. See [DEPLOYMENT.md](DEPLOYMENT.md) for the deployment setup.
+Vercel's native Python runtime supports Django and detects the project from `manage.py`, `WSGI_APPLICATION` and the Python dependencies. The repository does not need a custom server command or a separate hosting service. See [DEPLOYMENT.md](DEPLOYMENT.md) for the deployment setup.
 
 Create a Vercel project connected to this repository with the repository root as the project root. Add the private runtime variables listed in `DEPLOYMENT.md`; use the Neon pooled `meid_app` connection string for `DATABASE_URL`. Set the deployment environment to production and preview separately. Do not expose `DATABASE_URL` or `DJANGO_SECRET_KEY` to browser code.
 
