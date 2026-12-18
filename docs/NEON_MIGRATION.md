@@ -1,75 +1,111 @@
 # Neon database migration and cutover
 
-Neon is the selected PostgreSQL host. The existing live database must remain active until the migration is verified. Do not change the GitHub Actions secret before completing this procedure.
+## Current state — 18 December 2026
 
-## 1. Create the Neon project
+A dedicated Neon project has been created for MEID:
 
-1. Create a Neon project in the region closest to the Django runtime.
-2. Create a dedicated application role with only the permissions needed for the MEID schema.
-3. Copy the pooled connection string from Neon.
-4. Keep the connection string private. It belongs in the backend environment and GitHub Actions secret only.
-5. Confirm the URL uses TLS, for example sslmode=require, and use the pooled hostname for automated jobs.
+- Project: `malawi-economic-intelligence-dashboard`
+- Project ID: `crimson-frog-59724862`
+- Region: `aws-us-east-2`
+- PostgreSQL: 17
+- Database: `meid`
+- Application role: `meid_app`
+- Default branch: `main`
 
-## 2. Create the target schema
+The database schema and application data have been transferred and verified. The Supabase project remains the current live database until the application runtime and GitHub Actions secret are switched and tested.
 
-Set DATABASE_URL to the Neon pooled connection string in a trusted environment, then install dependencies and run:
+### Data verification
+
+The following source and target row counts and deterministic row checksums matched:
+
+| Table | Rows |
+|---|---:|
+| `core_source` | 4 |
+| `core_indicator` | 126 |
+| `core_series` | 126 |
+| `core_ingestionrun` | 31 |
+| `core_observation` | 588 |
+| `core_observationrevision` | 109 |
+| `core_dataqualitycheck` | 27 |
+| `django_migrations` | 2 |
+
+The 109 historical revision rows were preserved, including the known historical precision-related false positives. No revision records were removed or rewritten.
+
+The schema was compared against the source database at the column/type/nullability level. Primary keys, unique constraints, check constraints and foreign keys were inspected. Missing non-unique foreign-key indexes were added. Identity sequences were aligned with the imported maximum IDs. The `django_migrations.id` column was aligned to Django's integer type.
+
+Foreign-key integrity checks returned zero orphaned series, observations, revisions, ingestion runs or quality checks.
+
+### Important limitation
+
+The schema was provisioned in Neon to match the existing Django migration state, then the existing `django_migrations` history was transferred. A live Django process has not yet connected to Neon to run `manage.py check`, `showmigrations`, `migrate --check`, the test suite or a real ingestion. Do not mark the cutover complete until those checks pass.
+
+## 1. Connection configuration
+
+Use the Neon connection string for the `meid_app` role. Keep it private and use TLS with `sslmode=require`.
+
+- GitHub Actions repository secret: `MEID_DATABASE_URL`
+- GitHub Actions Django secret: `MEID_DJANGO_SECRET_KEY`
+- Django runtime environment: `DATABASE_URL`
+- Keep `DB_CONN_MAX_AGE=0` for the current pooled/serverless connection configuration.
+
+Never commit the connection string, put it in frontend variables or print it in workflow logs.
+
+The repository's four ingestion workflows already read `MEID_DATABASE_URL`; changing this one secret will direct World Bank, RBM, NSO CPI and NSO trade jobs to Neon. The repository CI workflow intentionally uses SQLite and does not need a production database secret.
+
+## 2. Verify Django against Neon
+
+From a trusted runner with the repository and Neon environment configured, run:
 
 ```bash
-python manage.py migrate --noinput
+python manage.py check
+python manage.py showmigrations
+python manage.py makemigrations --check --dry-run
+python manage.py migrate --check
+python -m pytest -q --strict-markers
 ```
 
-Django migrations are the schema source of truth. The Supabase-specific provisioning SQL has been removed; Django migrations are the schema source of truth.
+The migration state must show the expected `core` migrations as applied. No unexpected migration should be generated.
 
-## 3. Transfer existing application data
+## 3. Cut over GitHub Actions
 
-Use PostgreSQL client tools from a trusted environment that can reach both databases. Do not paste either connection string into chat, source code, terminal transcripts or logs.
+1. Replace the repository Actions secret `MEID_DATABASE_URL` with the Neon `meid_app` connection string.
+2. Keep `MEID_DJANGO_SECRET_KEY` unchanged.
+3. Run the manual World Bank workflow first with its normal indicator set.
+4. Confirm the new ingestion run is written to Neon, all six World Bank series remain present and unchanged values produce zero new revisions.
+5. Run the RBM, NSO CPI and NSO trade workflows and verify each run and its idempotency.
+6. Confirm all scheduled ingestion workflows use the same Neon secret.
 
-Set SOURCE_DATABASE_URL to the existing database connection string and TARGET_DATABASE_URL to the Neon pooled connection string in your local shell. Then export only the MEID application tables:
+Do not run two ingestion systems against different databases during the cutover.
 
-```bash
-pg_dump --data-only --format=custom --no-owner --no-acl \
-  --dbname="$SOURCE_DATABASE_URL" \
-  --table=public.core_source \
-  --table=public.core_indicator \
-  --table=public.core_series \
-  --table=public.core_ingestionrun \
-  --table=public.core_observation \
-  --table=public.core_observationrevision \
-  --table=public.core_dataqualitycheck \
-  --file=meid-data.dump
-```
+## 4. Cut over the Django application
 
-Restore the data into the Neon schema created in step 2:
+Identify the actual production Django hosting service and update its server-side `DATABASE_URL` to the Neon connection string. The React frontend must never receive this credential.
 
-```bash
-pg_restore --data-only --no-owner --no-acl --exit-on-error \
-  --dbname="$TARGET_DATABASE_URL" meid-data.dump
-```
+After deployment, verify:
 
-The Django migration table is intentionally not copied. The target database must retain the migration history created by Django on Neon. Keep the dump securely and delete it after the migration has been verified and a backup is retained.
+- `/api/health/` returns HTTP 200 and reports the database as connected.
+- Read-only API endpoints return expected responses.
+- Under-review sources remain hidden from public endpoints.
+- API observation values, period dates and provenance match the migrated database.
+- Application logs contain no database connection errors.
 
-## 4. Verify before cutover
+The connected Render workspace did not contain a MEID backend service during the 18 December 2026 check. Confirm the actual Django hosting provider before attempting a deployment environment update.
 
-Compare source and target counts for all seven MEID tables. Also verify:
+## 5. Rollback and deletion criteria
 
-- all six World Bank series and their annual observation counts;
-- RBM daily series and latest publication date;
-- NSO CPI and trade monthly series and latest periods;
-- all observation revision and ingestion-run records;
-- foreign-key relationships and unique constraints;
-- the Django migration state using python manage.py showmigrations;
-- the health endpoint and a read-only API query.
+Keep Supabase unchanged and available until all of the following are true:
 
-Do not cut over if any count, constraint or sample value differs. Keep the existing database unchanged until the target is accepted.
+- Django runtime is connected to Neon.
+- All automated ingestion workflows are writing to Neon.
+- At least one successful live ingestion has been verified on Neon.
+- Health and read-only API checks pass against Neon.
+- A recoverable backup exists and a restore has been tested.
+- No new production writes have gone to Supabase after the cutover.
 
-## 5. Switch automation
+Only after these conditions are met should the Supabase project be deleted, following a final confirmation and backup check.
 
-After verification, replace the GitHub Actions repository secret MEID_DATABASE_URL with the Neon pooled connection string. Update the deployed Django backend environment to use the same target. Trigger one ingestion workflow and confirm it writes to Neon. Then verify the API reads the same data.
+## 6. Backups and retention
 
-Keep the old database available for rollback until the new database has completed a successful ingestion and read-only API verification.
+Neon's project history retention is six hours on the current configuration. This is not an independent backup. Configure a separate database backup/export and test restoration before deleting Supabase.
 
-## 6. Backups and connection settings
-
-The application defaults DB_CONN_MAX_AGE to 0 for compatibility with pooled PostgreSQL connections. Use Neon pooled connections for automated jobs. Configure database backups and test a restore independently; temporary GitHub Actions artifacts are not database backups.
-
-Never commit connection strings or place them in frontend environment variables.
+Raw provider files currently remain on the ingestion runner filesystem and GitHub Actions artifacts expire after 90 days. This is not a permanent raw-data archive. Do not describe Neon as object storage; it is the PostgreSQL database host.
