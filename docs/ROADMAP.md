@@ -68,11 +68,12 @@
 
 ## Phase 6 — Production deployment
 
-- [x] Prepare Render Blueprint for the Django API (not yet applied).
+- [x] Select Vercel for the Django API and future React frontend; remove the Render deployment path.
 - [x] Add production proxy/TLS settings and explicit CORS configuration.
 - [x] Add a manual Neon readiness and read-only API smoke-check workflow.
+- [x] Document Vercel deployment, environment variables and Cloudflare edge configuration.
 - [ ] Verify Neon through the manual GitHub Actions workflow.
-- [ ] Apply Render Blueprint after reviewing the paid Starter plan and supplying private environment values.
+- [ ] Configure Vercel production and preview environment variables and deploy the Django API.
 - [ ] Build and deploy the React frontend to Vercel after the visual design is approved.
 - [ ] Connect custom domains through Cloudflare and verify DNS, TLS and edge rules.
 - [ ] Add API rate limiting and operational monitoring.
