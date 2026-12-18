@@ -91,7 +91,7 @@ CORS_ALLOWED_ORIGINS = [
 CORS_ALLOW_METHODS = ("GET", "OPTIONS")
 CORS_URLS_REGEX = r"^/api/.*$"
 
-# Render terminates TLS and forwards the original scheme in X-Forwarded-Proto.
+# Vercel terminates TLS and forwards the original scheme in X-Forwarded-Proto.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
