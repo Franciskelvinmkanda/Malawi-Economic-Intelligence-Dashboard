@@ -19,7 +19,6 @@ Django remains the only application API and owns ingestion and business logic. T
 - The Vercel deployment is not yet connected or deployed. No production credentials have been changed.
 - No production domain has been provided or connected to Cloudflare.
 - Existing Supabase remains unchanged as the live database until the Neon cutover and recovery checks are complete.
-- The former Render Blueprint has been removed. Render is not part of this deployment architecture.
 
 ## Vercel Django API
 
