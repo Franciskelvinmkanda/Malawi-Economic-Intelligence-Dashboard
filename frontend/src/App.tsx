@@ -105,7 +105,8 @@ export default function App() {
   const [activeNav, setActiveNav] = useState("Overview");
   const [mobileNav, setMobileNav] = useState(false);
   const [search, setSearch] = useState("");
-  const [period, setPeriod] = useState("All available history");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [selectedIndicator, setSelectedIndicator] = useState<Indicator | null>(null);
 
   const refresh = async () => {
     setLoading(true);
@@ -141,6 +142,7 @@ export default function App() {
   const visibleIndicators = data.indicators.filter((item) =>
     `${item.name} ${item.category} ${item.code}`.toLowerCase().includes(search.toLowerCase()));
   const chartSeries = data.series.find((item) =>
+    (!selectedIndicator || item.indicator_code === selectedIndicator.code) &&
     data.observations.filter((observation) => observation.series_id === item.id).length > 1);
   const chartObservations = chartSeries
     ? data.observations.filter((item) => item.series_id === chartSeries.id)
@@ -154,6 +156,22 @@ export default function App() {
   ];
 
   const selectNav = (label: string) => { setActiveNav(label); setMobileNav(false); };
+  const exportReport = () => {
+    if (!data.observations.length) return;
+    const columns = ["Indicator", "Code", "Value", "Unit", "Frequency", "Period start", "Period end", "Source", "Source URL", "Retrieved at"];
+    const rows = data.observations.map((item) => [
+      item.indicator_name, item.indicator_code, item.value ?? "", item.unit,
+      frequencyLabel(item.frequency), item.period_start, item.period_end,
+      item.source_name, item.source_url, item.retrieved_at
+    ]);
+    const csv = [columns, ...rows].map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "meid-approved-observations.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
   return <div className="app-shell">
     {mobileNav && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
     <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
@@ -182,7 +200,8 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-left"><button className="menu-toggle" onClick={() => setMobileNav(true)} aria-label="Open menu"><Menu size={20} /></button><div className="breadcrumb">Malawi <span>/</span> <strong>{activeNav}</strong></div></div>
         <div className="topbar-actions">
-          <div className="search-box"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search indicators..." aria-label="Search indicators" /><kbd>⌘ K</kbd></div>
+          <div className="search-wrap"><div className="search-box"><Search size={16} /><input value={search} onFocus={() => setSearchOpen(true)} onChange={(event) => { setSearch(event.target.value); setSelectedIndicator(null); setSearchOpen(true); }} onKeyDown={(event) => { if (event.key === "Escape") setSearchOpen(false); }} placeholder="Search indicators..." aria-label="Search indicators" /><kbd>⌘ K</kbd></div>
+            {searchOpen && search.trim() && <div className="search-results">{visibleIndicators.length ? visibleIndicators.slice(0, 6).map((item) => <button key={item.id} onClick={() => { setSelectedIndicator(item); setSearch(item.name); setSearchOpen(false); }}><strong>{item.name}</strong><span>{item.category} · {item.code}</span></button>) : <div className="search-no-results">No approved indicators match this search.</div>}</div>}</div>
           <button className="icon-button" aria-label="Notifications"><Bell size={18} /><i /></button>
           <div className="top-divider" />
           <button className="language-button"><Globe2 size={16} /> EN <ChevronDown size={14} /></button>
@@ -194,7 +213,7 @@ export default function App() {
           <div><div className="eyebrow"><span className="eyebrow-line" /> NATIONAL ECONOMIC OVERVIEW</div>
             <h1>Malawi Economic <span>Intelligence</span></h1>
             <p>A clear view of Malawi's economy, backed by verified data.</p></div>
-          <div className="heading-actions"><button className="outline-button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15} className={loading ? "spin" : ""} /> Refresh data</button><button className="primary-button" onClick={() => selectNav("Reports")}><Download size={15} /> Export report</button></div>
+          <div className="heading-actions"><button className="outline-button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={15} className={loading ? "spin" : ""} /> Refresh data</button><button className="primary-button" onClick={exportReport} disabled={!data.observations.length}><Download size={15} /> Export data</button></div>
         </div>
 
         {data.error && <div className="api-alert"><CircleHelp size={16} />{data.error}<button onClick={() => void refresh()}>Retry</button></div>}
@@ -207,7 +226,7 @@ export default function App() {
 
         <section className="section-block">
           <div className="section-heading"><div><h2>Economic snapshot</h2><p>Latest approved observations across key indicators</p></div>
-            <button className="subtle-select"><CalendarDays size={15} /> Latest available <ChevronDown size={14} /></button></div>
+            <span className="period-label"><CalendarDays size={15} /> Latest available</span></div>
           <div className="metrics-grid">
             <MetricCard title="Inflation" icon={TrendingUp} observation={latestFor(["inflation", "consumer price", "cpi"])} note="NSO CPI series" />
             <MetricCard title="Exchange rate" icon={Wallet} observation={latestFor(["exchange rate", "mwk", "usd"])} note="RBM official rates" />
@@ -219,7 +238,7 @@ export default function App() {
         <section className="analysis-grid">
           <article className="panel trend-panel">
             <div className="panel-heading"><div><h3>Economic performance</h3><p>{chartSeries ? chartSeries.indicator_name : "Historical trend analysis"}</p></div>
-              <button className="subtle-select">{period}<ChevronDown size={14} /></button></div>
+              <span className="period-label">All available history</span></div>
             <div className="chart-legend"><span><i className="legend-dot" /> {chartSeries?.indicator_name || "Indicator trend"}</span><span className="muted-legend">Source-verified observations</span></div>
             <TrendChart observations={chartObservations} />
             <div className="panel-footnote"><ShieldCheck size={14} /> Only approved source observations are shown. Frequency is preserved.</div>
