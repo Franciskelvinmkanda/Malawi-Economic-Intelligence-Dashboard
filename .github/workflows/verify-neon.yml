@@ -1,0 +1,62 @@
+name: Verify Neon database readiness
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: ${{ secrets.MEID_DJANGO_SECRET_KEY }}
+      DATABASE_URL: ${{ secrets.MEID_DATABASE_URL }}
+      DJANGO_DEBUG: "false"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,meid-api.onrender.com"
+      DJANGO_SECURE_SSL_REDIRECT: "true"
+      DJANGO_SECURE_HSTS_SECONDS: "31536000"
+      DB_CONN_MAX_AGE: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate required secrets
+        run: |
+          test -n "$DJANGO_SECRET_KEY" || { echo "::error::Add MEID_DJANGO_SECRET_KEY."; exit 1; }
+          test -n "$DATABASE_URL" || { echo "::error::Add MEID_DATABASE_URL."; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run Django production checks
+        run: python manage.py check --deploy
+      - name: Verify model and migration consistency
+        run: |
+          python manage.py makemigrations --check --dry-run
+          python manage.py showmigrations --plan
+          python manage.py migrate --check
+      - name: Smoke-test read-only API against Neon
+        run: |
+          python - <<'PY'
+          import os
+          os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
+          import django
+          django.setup()
+          from django.test import Client
+
+          client = Client()
+          health = client.get("/api/health/")
+          assert health.status_code == 200, health.content.decode()
+          assert health.json().get("database") == "connected", health.content.decode()
+
+          for path in (
+              "/api/v1/sources/",
+              "/api/v1/indicators/",
+              "/api/v1/series/",
+              "/api/v1/observations/",
+          ):
+              response = client.get(path)
+              assert response.status_code == 200, f"{path}: {response.status_code} {response.content.decode()}"
+          print("Neon health and read-only API smoke checks passed.")
+          PY
