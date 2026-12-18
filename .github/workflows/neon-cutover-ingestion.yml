@@ -1,0 +1,112 @@
+name: Neon data cutover ingestion
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/neon-cutover-ingestion.yml
+  workflow_dispatch:
+    inputs:
+      world_bank_start_year:
+        description: First annual World Bank observation year
+        required: true
+        default: "1960"
+        type: string
+      world_bank_end_year:
+        description: Last annual World Bank observation year
+        required: true
+        default: "2026"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: meid-neon-cutover-ingestion
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    env:
+      DJANGO_SECRET_KEY: ${{ secrets.MEID_DJANGO_SECRET_KEY }}
+      DATABASE_URL: ${{ secrets.MEID_DATABASE_URL }}
+      RAW_DATA_DIR: var/raw
+      WORLD_BANK_TIMEOUT_SECONDS: "60"
+      WORLD_BANK_MAX_RETRIES: "5"
+      WORLD_BANK_BACKOFF_SECONDS: "2"
+      WORLD_BANK_MAX_BACKOFF_SECONDS: "60"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate secrets and target database
+        shell: bash
+        run: |
+          test -n "$DJANGO_SECRET_KEY" || { echo "::error::MEID_DJANGO_SECRET_KEY is missing."; exit 1; }
+          test -n "$DATABASE_URL" || { echo "::error::MEID_DATABASE_URL is missing."; exit 1; }
+          case "$DATABASE_URL" in
+            *neon.tech*) echo "Neon database target confirmed." ;;
+            *) echo "::error::DATABASE_URL does not identify a Neon host. Refusing ingestion."; exit 1 ;;
+          esac
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check configuration and apply migrations
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate --noinput
+      - name: Ingest RBM daily exchange rates
+        id: rbm
+        continue-on-error: true
+        run: python manage.py ingest_rbm_exchange_rates
+      - name: Ingest NSO monthly CPI
+        id: cpi
+        continue-on-error: true
+        run: python manage.py ingest_nso_cpi
+      - name: Ingest NSO monthly trade
+        id: trade
+        continue-on-error: true
+        run: python manage.py ingest_nso_trade
+      - name: Ingest World Bank annual indicators
+        id: worldbank
+        continue-on-error: true
+        env:
+          START_YEAR: ${{ inputs.world_bank_start_year || '1960' }}
+          END_YEAR: ${{ inputs.world_bank_end_year || '2026' }}
+        run: python manage.py ingest_world_bank --start-year "$START_YEAR" --end-year "$END_YEAR"
+      - name: Archive raw provider responses
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meid-neon-cutover-raw-${{ github.run_id }}
+          path: var/raw/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Summarise ingestion outcomes
+        if: always()
+        shell: bash
+        env:
+          RBM_OUTCOME: ${{ steps.rbm.outcome }}
+          CPI_OUTCOME: ${{ steps.cpi.outcome }}
+          TRADE_OUTCOME: ${{ steps.trade.outcome }}
+          WORLD_BANK_OUTCOME: ${{ steps.worldbank.outcome }}
+        run: |
+          {
+            echo "## Neon ingestion results"
+            echo "| Feed | Result |"
+            echo "|---|---|"
+            echo "| RBM exchange rates | $RBM_OUTCOME |"
+            echo "| NSO CPI | $CPI_OUTCOME |"
+            echo "| NSO trade | $TRADE_OUTCOME |"
+            echo "| World Bank | $WORLD_BANK_OUTCOME |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          test "$RBM_OUTCOME" = success
+          test "$CPI_OUTCOME" = success
+          test "$TRADE_OUTCOME" = success
+          test "$WORLD_BANK_OUTCOME" = success
