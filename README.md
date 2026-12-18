@@ -9,7 +9,9 @@ A source-traceable economic data platform for Malawi. The project prioritises ve
 - Phase 3: Primary Malawi data — live ingestion verified for RBM daily exchange rates, NSO monthly CPI and NSO monthly merchandise trade.
 - Phase 4: Read-only Django API — implemented and CI-verified. React dashboard is still pending.
 - Database migration: the dedicated Neon PostgreSQL database has been populated and verified against Supabase. Application and GitHub Actions cutover are still pending; Supabase remains the live database until the cutover checks pass.
-- Dashboard: waiting for the user's visual reference before committing to a design direction.
+- Deployment foundation: Render Blueprint, production Django settings, explicit API CORS and a manual Neon readiness workflow are prepared. No hosting service has been provisioned and no production credentials have been changed.
+- Frontend: React dashboard is pending the visual reference; Vercel deployment will follow the frontend implementation.
+- Domain: Cloudflare DNS and edge configuration are pending domain selection.
 
 The Neon database currently contains 588 observations, 109 historical revision records, 31 ingestion runs and 27 data-quality checks. The 109 revision records include known historical false positives from an earlier decimal precision comparison bug; they are retained for audit integrity.
 
@@ -44,7 +46,7 @@ The World Bank Indicators API is the international historical comparison source.
 - Automation: GitHub Actions for CI and scheduled/manual ingestion
 - Raw source retention: local archive during ingestion plus temporary GitHub Actions artifacts (90 days)
 
-See [docs/NEON_MIGRATION.md](docs/NEON_MIGRATION.md) for the migration verification and cutover checklist. Also see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DATA_POLICY.md), [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md), [docs/API.md](docs/API.md), [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md).
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the Vercel, Render, Neon and Cloudflare deployment plan. See [docs/NEON_MIGRATION.md](docs/NEON_MIGRATION.md) for the migration verification and cutover checklist. Also see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_POLICY.md](docs/DATA_POLICY.md), [docs/SOURCE_AUDIT.md](docs/SOURCE_AUDIT.md), [docs/API.md](docs/API.md), [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/PHASE_REPORT.md](docs/PHASE_REPORT.md).
 
 ## Read-only API
 
@@ -57,7 +59,7 @@ The API is GET-only and exposes only approved sources:
 - GET /api/v1/observations/
 - GET /api/v1/series/{id}/latest/
 
-Filters, pagination and response fields are documented in [docs/API.md](docs/API.md). The API foundation is implemented but is not a public launch: source permissions, production deployment, rate limiting, monitoring and security review remain outstanding.
+Filters, pagination and response fields are documented in [docs/API.md](docs/API.md). The API foundation is implemented and has a manual Neon smoke-check workflow, but it is not a public launch: source permissions, production deployment, rate limiting, monitoring and security review remain outstanding.
 
 ## Local development
 
@@ -65,9 +67,10 @@ Filters, pagination and response fields are documented in [docs/API.md](docs/API
 2. Install requirements.txt.
 3. Copy .env.example to .env and configure DJANGO_SECRET_KEY and DATABASE_URL.
 4. For Neon, use the pooled connection string with sslmode=require and keep the credential private.
-5. Run migrations with python manage.py migrate.
-6. Run tests with pytest.
-7. Run an ingestion command as required:
+5. Set DJANGO_CORS_ALLOWED_ORIGINS to the exact frontend origin when a browser frontend is available.
+6. Run migrations with python manage.py migrate.
+7. Run tests with pytest.
+8. Run an ingestion command as required:
    - python manage.py ingest_rbm_exchange_rates
    - python manage.py ingest_nso_cpi
    - python manage.py ingest_nso_trade
