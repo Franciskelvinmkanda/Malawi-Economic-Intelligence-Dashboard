@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Component, useEffect, useMemo, useState, type ErrorInfo, type ReactNode } from "react";
 import {
   Activity, ArrowDownRight, ArrowUpRight, BarChart3, Bell, BookOpen,
   CalendarDays, CheckCircle2, ChevronDown, CircleHelp, Clock3, Database,
@@ -89,6 +89,9 @@ function TrendChart({ observations }: { observations: Observation[] }) {
     <div className="chart-axis"><span>{dateLabel(points[0].period_start)}</span><span>{dateLabel(points[points.length - 1].period_end)}</span></div>
   </div>;
 }
+export default function App() {
+  return <DashboardErrorBoundary><DashboardApp /></DashboardErrorBoundary>;
+}
 
 function SourceRow({ name, organisation, detail }: { name: string; organisation: string; detail: string }) {
   return <div className="source-row">
@@ -98,7 +101,16 @@ function SourceRow({ name, organisation, detail }: { name: string; organisation:
   </div>;
 }
 
-export default function App() {
+class DashboardErrorBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
+  state = { error: null as string | null };
+  static getDerivedStateFromError(error: Error) { return { error: error.message || 'Unexpected rendering error.' }; }
+  componentDidCatch(error: Error, info: ErrorInfo) { console.error('MEID dashboard render error', error, info); }
+  render() {
+    if (this.state.error) return <main className="fatal-error"><div className="fatal-error-card"><strong>MEID could not render this page</strong><p>{this.state.error}</p><button onClick={() => window.location.reload()}>Reload dashboard</button></div></main>;
+    return this.props.children;
+  }
+}
+function DashboardApp() {
   const [data, setData] = useState<DashboardData>(emptyData);
   const [loading, setLoading] = useState(true);
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
