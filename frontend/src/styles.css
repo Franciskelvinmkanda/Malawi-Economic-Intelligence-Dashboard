@@ -34,3 +34,10 @@
 .ref-chart-legend>span:nth-child(2){font-variant-numeric:tabular-nums}
 @media(max-width:720px){.ref-chart{height:225px}.ref-chart svg{height:225px}.ref-chart-y-label,.ref-chart-x-label{font-size:9px}.ref-period button{padding:7px 8px}}
 @media(max-width:420px){.ref-chart{height:205px}.ref-chart svg{height:205px}.ref-chart-legend{gap:7px;flex-wrap:wrap}.ref-chart-legend select{max-width:145px}}
+
+/* KPI cards: keep long values and units readable at every card width */
+.ref-metric{height:auto;min-height:138px;align-items:flex-start;overflow:visible}
+.ref-metric-content{flex:1;min-width:0;gap:6px}
+.ref-metric-content strong{display:block;max-width:100%;font-size:clamp(14px,1.35vw,21px);line-height:1.2;white-space:normal;overflow-wrap:anywhere;word-break:normal;letter-spacing:-.25px;font-variant-numeric:tabular-nums}
+.ref-metric-content small{max-width:100%;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:580px){.ref-metric{min-height:124px;height:auto;align-items:flex-start}.ref-metric-content strong{font-size:clamp(13px,3.7vw,16px);line-height:1.2}.ref-metric-content small{font-size:8px;line-height:1.35}}
