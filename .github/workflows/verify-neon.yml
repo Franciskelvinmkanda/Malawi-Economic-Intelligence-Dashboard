@@ -13,7 +13,7 @@ jobs:
       DJANGO_SECRET_KEY: ${{ secrets.MEID_DJANGO_SECRET_KEY }}
       DATABASE_URL: ${{ secrets.MEID_DATABASE_URL }}
       DJANGO_DEBUG: "false"
-      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,meid-api.onrender.com"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
       DJANGO_SECURE_SSL_REDIRECT: "true"
       DJANGO_SECURE_HSTS_SECONDS: "31536000"
       DB_CONN_MAX_AGE: "0"

@@ -76,21 +76,19 @@ The migration state must show the expected `core` migrations as applied. No unex
 
 Do not run two ingestion systems against different databases during the cutover.
 
-## 4. Cut over the Django application
+## 4. Deploy the Django application on Vercel
 
-The Render deployment configuration is prepared in `render.yaml`, but no MEID Render service exists yet. See [DEPLOYMENT.md](DEPLOYMENT.md) for the deployment architecture and required private environment values.
+Vercel's native Python runtime supports Django and detects the project from `manage.py`, `WSGI_APPLICATION` and the Python dependencies. The repository does not need a custom server command or a Render service. See [DEPLOYMENT.md](DEPLOYMENT.md) for the deployment setup.
 
-After the Neon readiness workflow passes and the ingestion cutover is verified, apply the Render Blueprint and set its server-side `DATABASE_URL` to the Neon pooled connection string. The React frontend must never receive this credential.
+Create a Vercel project connected to this repository with the repository root as the project root. Add the private runtime variables listed in `DEPLOYMENT.md`; use the Neon pooled `meid_app` connection string for `DATABASE_URL`. Set the deployment environment to production and preview separately. Do not expose `DATABASE_URL` or `DJANGO_SECRET_KEY` to browser code.
 
-After deployment, verify:
+After the Neon readiness workflow passes and the ingestion cutover is verified, deploy the Django API to Vercel. After deployment, verify:
 
 - `/api/health/` returns HTTP 200 and reports the database as connected.
 - Read-only API endpoints return expected responses.
 - Under-review sources remain hidden from public endpoints.
 - API observation values, period dates and provenance match the migrated database.
-- Application logs contain no database connection errors.
-
-The connected Render workspace did not contain a MEID backend service during the 18 December 2026 check. The Blueprint is prepared but has not been applied.
+- Vercel function logs contain no database connection errors.
 
 ## 5. Rollback and deletion criteria
 
