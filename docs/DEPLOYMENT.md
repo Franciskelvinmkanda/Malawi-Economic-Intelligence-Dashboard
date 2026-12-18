@@ -15,7 +15,7 @@ Django remains the only application API and owns ingestion and business logic. T
 ## Current implementation state
 
 - Neon project and migrated data exist, but Django and ingestion workflows have not been cut over.
-- `render.yaml` defines the proposed Render API service. It has not been applied and no Render service has been created.
+- `render.yaml` defines the proposed Render API service. A Render Blueprint was created, but its first plan is blocked because the Render workspace needs payment information (`need_payment_info`). No Render service has been created or deployed. Blueprint ID: `exs-dcie9bq9lscs73dfejn0`.
 - The repository does not yet contain a React frontend. Vercel deployment is intentionally deferred until the frontend project and its visual design are ready.
 - No production domain has been provided or connected to Cloudflare.
 - Existing Supabase remains unchanged as the live database until the Neon cutover and recovery checks are complete.
