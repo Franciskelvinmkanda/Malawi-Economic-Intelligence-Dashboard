@@ -16,11 +16,19 @@ if not SECRET_KEY:
     else:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY must be configured when DEBUG is false.")
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-    if host.strip()
-]
+
+def get_allowed_hosts(configured_hosts, vercel_url=""):
+    hosts = [host.strip() for host in configured_hosts.split(",") if host.strip()]
+    deployment_host = vercel_url.strip()
+    if deployment_host and deployment_host not in hosts:
+        hosts.append(deployment_host)
+    return hosts
+
+
+ALLOWED_HOSTS = get_allowed_hosts(
+    os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1"),
+    os.getenv("VERCEL_URL", ""),
+)
 
 INSTALLED_APPS = [
     "corsheaders",

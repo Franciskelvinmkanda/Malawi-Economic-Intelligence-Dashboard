@@ -14,53 +14,47 @@ Django remains the only application API and owns ingestion and business logic. T
 
 ## Current implementation state
 
-- Neon project and migrated data exist, but Django and ingestion workflows have not been cut over.
+- Neon project and migrated data exist. The Neon readiness workflow has passed, but ingestion cutover is still being verified.
 - Vercel is selected for both the Django API and the future React frontend. The repository contains the Django API but does not yet contain a React application.
-- The Vercel deployment is not yet connected or deployed. No production credentials have been changed.
+- The Django API Vercel project is linked to the GitHub repository. Preview deployment and environment configuration are in progress.
 - No production domain has been provided or connected to Cloudflare.
-- Existing Supabase remains unchanged as the live database until the Neon cutover and recovery checks are complete.
+- Existing Supabase remains available for rollback until the Neon cutover and recovery checks are complete.
 
 ## Vercel Django API
 
 Vercel's native Python runtime supports Django. It detects the Django project through `manage.py`, the configured WSGI/ASGI application and Python dependencies. The current repository already exposes `config.wsgi.application`; do not add a custom server command, Gunicorn start command or unnecessary routing configuration unless a real deployment test demonstrates a need.
 
-Create a Vercel project connected to `Naive16/Malawi-Economic-Intelligence-Dashboard`:
-
-1. Set the project root to the repository root.
-2. Allow Vercel to detect the Python/Django framework.
-3. Use the repository's `requirements.txt`.
-4. Add the private environment variables below to Preview and Production as appropriate.
-5. Deploy a preview first and verify the health and read-only API endpoints before promoting it.
+The Vercel project is connected to `Naive16/Malawi-Economic-Intelligence-Dashboard` with the repository root as its project root. Vercel should detect the Python/Django framework and install the repository's `requirements.txt`.
 
 Required server-side environment variables:
 
 - `DJANGO_SECRET_KEY`: a newly generated, private production Django secret.
 - `DATABASE_URL`: Neon pooled connection string for the `meid_app` role, with `sslmode=require`.
 - `DJANGO_DEBUG=false`.
-- `DJANGO_ALLOWED_HOSTS`: comma-separated exact Vercel deployment hostnames and any configured API custom hostname. Include the Vercel preview hostname only in Preview, not as a wildcard.
+- `DJANGO_ALLOWED_HOSTS`: comma-separated exact stable Vercel project hostname and any configured API custom hostname. The application also adds Vercel's system-provided `VERCEL_URL` deployment hostname at runtime, avoiding wildcard hosts for unique preview URLs.
 - `DJANGO_SECURE_SSL_REDIRECT=true`.
-- `DJANGO_SECURE_HSTS_SECONDS=31536000` after HTTPS and custom-domain behaviour has been verified.
+- `DJANGO_SECURE_HSTS_SECONDS=31536000` only after HTTPS and custom-domain behaviour has been verified.
 - `DJANGO_CORS_ALLOWED_ORIGINS`: exact browser frontend origins, comma-separated. Leave unset until the frontend URL is known.
 - `DB_CONN_MAX_AGE=0` for the current pooled Neon connection configuration.
 
-Never prefix server-side secrets with `VITE_` or `NEXT_PUBLIC_`. Do not add `DATABASE_URL` or `DJANGO_SECRET_KEY` to frontend environment variables. Use separate Vercel Preview and Production values so preview deployments cannot accidentally write to the production database. Initially, point previews at a separate Neon branch if preview API testing requires a database.
+Never prefix server-side secrets with `VITE_` or `NEXT_PUBLIC_`. Do not add `DATABASE_URL` or `DJANGO_SECRET_KEY` to frontend environment variables. Use separate Vercel Preview and Production values so preview deployments cannot write to the production database. Preview uses the separate Neon `vercel-preview` branch; Production uses the Neon `main` branch.
 
 The project has no React frontend yet. When it is added, it can be deployed as a second Vercel project from the same Git repository using the frontend subdirectory as its root directory. That keeps the frontend build and Django API deployment independent while preserving one repository. Set the browser-visible API base URL to the public HTTPS API origin only.
 
 ## Neon database and ingestion
 
-Use the existing project and `meid` database. The Django application and GitHub Actions should use the least-privilege `meid_app` role and a pooled connection string with TLS. Keep `DB_CONN_MAX_AGE=0` for the current pooled connection setup.
+Use the existing Neon project and `meid` database. The Django application and GitHub Actions should use the least-privilege `meid_app` role and a pooled connection string with TLS. Keep `DB_CONN_MAX_AGE=0` for the current pooled connection setup.
 
-The database migration is not complete until the manual GitHub Actions workflow `Verify Neon database readiness` passes with the Neon connection string supplied as the `MEID_DATABASE_URL` repository secret and the Django key supplied as `MEID_DJANGO_SECRET_KEY`. That workflow checks Django's production configuration, migration state and read-only API responses. It does not write observations or switch any secrets.
+The manual GitHub Actions workflow `Verify Neon database readiness` has passed. It checks Django's production configuration, migration state and read-only API responses. It does not write observations or switch any secrets.
 
-After readiness passes, update `MEID_DATABASE_URL` to Neon and run the four ingestion workflows one at a time. Verify successful and idempotent writes in Neon before setting Vercel's production `DATABASE_URL`. Keep Supabase available for rollback until an independent backup has been restored successfully.
+The repository's GitHub Actions secret `MEID_DATABASE_URL` should point to Neon before scheduled ingestion is treated as cut over. Run the four ingestion workflows one at a time and verify successful, idempotent writes in Neon. Keep Supabase available for rollback until an independent backup has been restored successfully.
 
 GitHub Actions secrets required:
 
 - `MEID_DATABASE_URL`: Neon pooled `meid_app` connection string.
-- `MEID_DJANGO_SECRET_KEY`: Django secret used by the readiness and ingestion workflows.
+- `MEID_DJANGO_SECRET_KEY`: private Django secret used by readiness and ingestion workflows.
 
-The repository connection does not currently expose a GitHub Actions secret-write operation. Add these values through GitHub repository Settings → Secrets and variables → Actions. Do not put their values in source control or chat.
+The repository connection does not currently expose a GitHub Actions secret-write operation. Add or rotate these values through GitHub repository Settings → Secrets and variables → Actions. Do not put their values in source control or chat.
 
 ## Cloudflare DNS and edge security
 
@@ -77,8 +71,8 @@ Cloudflare plan features and quotas vary. Do not assume every managed-WAF or rat
 
 ## Rollout order
 
-1. Merge and review this Vercel/Cloudflare deployment configuration.
-2. Configure the GitHub Actions secrets and run `Verify Neon database readiness`.
+1. Merge and review the Vercel deployment configuration.
+2. Confirm GitHub Actions secrets and Neon readiness.
 3. Complete the Neon ingestion cutover and verify idempotency.
 4. Configure Vercel Preview and Production environment variables.
 5. Deploy the Django API to a Vercel preview and verify health, API filtering, CORS and database connectivity.
