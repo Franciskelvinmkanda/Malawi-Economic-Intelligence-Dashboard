@@ -97,3 +97,28 @@ def test_review_source_latest_observation_is_not_public():
     series = Series.objects.create(indicator=indicator, source=source, frequency=Series.Frequency.MONTHLY)
     response = APIClient().get(f"/api/v1/series/{series.id}/latest/")
     assert response.status_code == 404
+
+
+@pytest.mark.django_db
+def test_review_data_is_available_only_when_explicitly_requested_and_is_labelled():
+    source = Source.objects.create(
+        name="Review source", institution="Publisher", base_url="https://review.example.org",
+        status=Source.Status.REVIEW,
+    )
+    indicator = Indicator.objects.create(code="REV:ONE", name="Review indicator", category="prices", unit="%")
+    series = Series.objects.create(indicator=indicator, source=source, frequency=Series.Frequency.MONTHLY)
+    Observation.objects.create(
+        series=series, period_start=date(2026, 10, 1), period_end=date(2026, 10, 31),
+        value=Decimal("18.6"), retrieved_at=timezone_now(), source_url="https://review.example.org/report",
+        source_status="official_published", raw_payload_hash="c" * 64,
+    )
+    client = APIClient()
+    assert client.get("/api/v1/observations/").json()["count"] == 0
+    response = client.get("/api/v1/observations/?include_review=true")
+    assert response.status_code == 200
+    item = response.json()["results"][0]
+    assert item["value"] == "18.6000000000"
+    assert item["source_approval_status"] == Source.Status.REVIEW
+    assert client.get("/api/v1/sources/?include_review=true").json()["results"][0]["status"] == Source.Status.REVIEW
+    assert client.get("/api/v1/indicators/?include_review=true").json()["count"] == 1
+    assert client.get("/api/v1/series/?include_review=true").json()["count"] == 1
