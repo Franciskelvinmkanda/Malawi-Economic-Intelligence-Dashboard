@@ -7,13 +7,13 @@ A source-traceable economic data platform for Malawi. The project prioritises ve
 - Phase 1: Foundation — complete.
 - Phase 2: World Bank annual pipeline — implemented and live-ingested for all six initial indicators.
 - Phase 3: Primary Malawi data — live ingestion verified for RBM daily exchange rates, NSO monthly CPI and NSO monthly merchandise trade.
-- Phase 4: Read-only Django API and React dashboard interface — implemented; the source registry now approves three scoped datasets and keeps RBM exchange rates under review.
+- Phase 4: Read-only Django API and React dashboard interface — implemented; the source registry now approves four scoped datasets, including RBM daily exchange rates for redisplay under permission confirmed by the project owner.
 - Database migration: Neon is the live PostgreSQL database for the deployed Django API and scheduled ingestion. Supabase remains available for rollback until independent backup and final recovery checks are complete.
 - Deployment: the Django API and React frontend have separate Vercel deployments. Custom domain and Cloudflare edge configuration remain pending.
 - Frontend: React + TypeScript dashboard implemented and deployed in `frontend/`; exact CORS origin and production smoke checks remain part of release validation.
 - Domain: Cloudflare DNS and edge configuration are pending domain selection.
 
-The Neon database contains 702 observations, 109 historical revision records, 47 ingestion runs and 45 data-quality checks (snapshot: 19 December 2026). Three sources are now approved for the scoped published datasets: World Bank WDI (six individually checked indicators) and NSO CPI and aggregate merchandise trade. RBM daily exchange rates remain under review pending written reuse permission. The public API exposes only approved sources. The API exposes approved sources only; adding `include_review=true` cannot bypass the publication gate. All 109 revision records are no-op false positives from an earlier decimal precision comparison bug; they are retained for audit integrity. See [the data quality audit](docs/DATA_QUALITY_AUDIT_2026-12-19.md) for coverage, null-value, revision and ingestion findings, and [the source reuse review](docs/SOURCE_REUSE_REVIEW_2026-12-19.md) for the evidence, conditions and source-level decisions.
+The Neon database contains 702 observations, 109 historical revision records, 47 ingestion runs and 45 data-quality checks (snapshot: 19 December 2026). Four sources are now approved for their scoped published datasets: World Bank WDI (six individually checked indicators), NSO CPI, aggregate NSO merchandise trade and RBM daily exchange rates (redisplay permission confirmed by the project owner). The public API exposes only approved sources. The API exposes approved sources only; adding `include_review=true` cannot bypass the publication gate. All 109 revision records are no-op false positives from an earlier decimal precision comparison bug; they are retained for audit integrity. See [the data quality audit](docs/DATA_QUALITY_AUDIT_2026-12-19.md) for coverage, null-value, revision and ingestion findings, and [the source reuse review](docs/SOURCE_REUSE_REVIEW_2026-12-19.md) for the evidence, conditions and source-level decisions.
 
 ## Principles
 
@@ -32,7 +32,7 @@ The Neon database contains 702 observations, 109 historical revision records, 47
 - **National Statistical Office:** monthly headline, food and non-food year-on-year CPI. Official report archive: https://nsomalawi.mw/report-type/consumer-price-index/
 - **National Statistical Office:** monthly merchandise exports, imports and trade balance. Official report archive: https://nsomalawi.mw/report-type/trade-balance/
 
-NSO trade figures are stored as provisional; exports are FOB and imports CIF. NSO published aggregate statistics are approved for reuse with attribution under the 2023 Malawi Statistical Quality Assurance Framework. NSO trade observations remain provisional. RBM rates remain excluded from the public API pending written reuse permission.
+NSO trade figures are stored as provisional; exports are FOB and imports CIF. NSO published aggregate statistics are approved for reuse with attribution under the 2023 Malawi Statistical Quality Assurance Framework. NSO trade observations remain provisional. RBM daily exchange rates are approved for redisplay within the scope and conditions of the permission received.
 
 The World Bank Indicators API is approved for the six individually checked WDI indicators under CC BY 4.0. Its six initial series have 66 annual observation rows each; null provider values remain null. New indicators require an individual licence check.
 
