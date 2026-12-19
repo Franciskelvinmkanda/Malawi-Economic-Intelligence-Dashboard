@@ -168,3 +168,37 @@ td,th{border-color:#eeecf3}
 .ref-chart-summary b.flat{color:#6e6680}
 .ref-chart-summary small{font-size:9px;color:#9892a3}
 @media(max-width:580px){.ref-chart-summary{gap:8px;padding:10px}.ref-chart-summary b{font-size:11px}.ref-chart-summary span{font-size:9px}}
+
+/* Sector intelligence pages */
+.ref-sector-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:22px 24px;margin-bottom:14px;border:1px solid #e9e5f2;border-radius:15px;background:linear-gradient(120deg,#f7f5ff,#fff)}
+.ref-sector-kicker{font-size:10px;letter-spacing:1.3px;font-weight:800;color:#725dc4}
+.ref-sector-intro h3{margin:7px 0 5px;color:#332d49;font:750 21px Manrope,sans-serif;letter-spacing:-.4px}
+.ref-sector-intro p{max-width:650px;margin:0;color:#817b91;font-size:12px;line-height:1.6}
+.ref-sector-meta{display:grid;gap:5px;min-width:145px;padding:12px 14px;border:1px solid #e9e5f2;border-radius:11px;background:#fff}
+.ref-sector-meta span,.ref-sector-kpis span{font-size:10px;color:#918a9e}
+.ref-sector-meta b{font-size:12px;color:#4e4385}
+.ref-sector-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.ref-sector-kpis article{display:grid;gap:7px;padding:15px 17px;border:1px solid #eceaf2;border-radius:12px;background:#fff}
+.ref-sector-kpis b{font:750 23px Manrope,sans-serif;color:#39334d;font-variant-numeric:tabular-nums}
+.ref-sector-analysis-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.ref-sector-analysis-head h3{margin:0 0 4px;color:#39334d;font:750 15px Manrope,sans-serif}
+.ref-sector-analysis-head p{margin:0;color:#928ca0;font-size:11px}
+.ref-sector-analysis-head>span{font-size:11px;color:#7b719c}
+.ref-analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:22px}
+.ref-analysis-card{min-width:0;padding:16px;border:1px solid #eceaf2;border-radius:13px;background:#fff;box-shadow:0 2px 10px rgba(40,32,76,.025)}
+.ref-analysis-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ref-analysis-top>div{min-width:0}
+.ref-analysis-top>div>span{font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:#897db6;font-weight:700}
+.ref-analysis-top h4{margin:5px 0;color:#39334d;font:700 13px Manrope,sans-serif;line-height:1.4}
+.ref-analysis-top small{color:#918b9e;font-size:10px}
+.ref-analysis-value{display:grid;gap:4px;margin:17px 0 12px}
+.ref-analysis-value b{font:800 23px Manrope,sans-serif;color:#4f4195;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ref-analysis-value small,.ref-analysis-change small{font-size:10px;color:#918b9e}
+.ref-analysis-change{display:grid;gap:4px;padding:10px 11px;border-radius:9px;background:#f8f7fb}
+.ref-analysis-change>span{font-size:12px;font-weight:750;font-variant-numeric:tabular-nums}
+.ref-analysis-change .positive{color:#26845d}.ref-analysis-change .negative{color:#bd4c58}.ref-analysis-change .neutral{color:#746b89}
+.ref-analysis-foot{display:flex;justify-content:space-between;gap:8px;margin-top:13px;padding-top:10px;border-top:1px solid #f0eef4;color:#928ca0;font-size:10px}
+.ref-analysis-foot a{color:#604bb7;text-decoration:none;font-weight:650}
+.ref-observation-head{margin-top:26px}
+@media(max-width:760px){.ref-sector-intro{align-items:stretch;flex-direction:column;padding:18px}.ref-sector-meta{min-width:0}.ref-analysis-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.ref-sector-kpis{gap:7px}.ref-sector-kpis article{padding:12px 9px}.ref-sector-kpis span{font-size:9px}.ref-sector-kpis b{font-size:19px}.ref-sector-analysis-head{align-items:flex-start;flex-direction:column}}
