@@ -202,3 +202,12 @@ td,th{border-color:#eeecf3}
 .ref-observation-head{margin-top:26px}
 @media(max-width:760px){.ref-sector-intro{align-items:stretch;flex-direction:column;padding:18px}.ref-sector-meta{min-width:0}.ref-analysis-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.ref-sector-kpis{gap:7px}.ref-sector-kpis article{padding:12px 9px}.ref-sector-kpis span{font-size:9px}.ref-sector-kpis b{font-size:19px}.ref-sector-analysis-head{align-items:flex-start;flex-direction:column}}
+
+/* Evidence and interpretation in key insights */
+.ref-insight-content{min-width:0;flex:1}
+.ref-insight-label{display:block;margin:7px 0 3px;color:#7565a8;font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase}
+.ref-insight-observation p,.ref-insight-interpretation p{margin:0;color:#5e596b;font-size:11px;line-height:1.55}
+.ref-insight-interpretation{margin-top:7px;padding:9px 10px;border-left:2px solid #b9a9eb;border-radius:0 8px 8px 0;background:#f8f6fd}
+.ref-insight-definition{margin:7px 0 0!important;color:#8b8498!important;font-size:10px!important;line-height:1.45!important}
+.ref-insight-content>small{display:block;margin-top:8px;color:#928ca0;font-size:9px;line-height:1.5}
+.ref-insight-content>small a{color:#604bb7;text-decoration:none;font-weight:650}
