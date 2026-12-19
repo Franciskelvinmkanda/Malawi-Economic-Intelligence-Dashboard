@@ -6,7 +6,7 @@ Scope: read-only inspection of the source registry, indicators, series, observat
 
 ## Executive summary
 
-The database contains 702 observations across four source registries, 126 indicators and 126 series. All four sources are currently marked `review`; none is approved for public redistribution. At the time of the database audit, the frontend explicitly requested `include_review=true`. Inspection of the unauthenticated API showed that this parameter exposed review records, creating a publication-gate bypass. A remediation has now been committed to this PR: the public API always filters to approved sources, the query parameter is ignored and the frontend no longer requests review data. The dashboard will remain empty until a source is approved.
+The database contains 702 observations across four source registries, 126 indicators and 126 series. At the time of the initial database snapshot, all four sources were marked `review`. A separate source reuse review was completed on 19 December 2026: the World Bank WDI source and the two NSO published aggregate sources are now approved within documented scopes; RBM remains under review. See [the source reuse review](SOURCE_REUSE_REVIEW_2026-12-19.md). At the time of the initial database audit, the frontend explicitly requested `include_review=true`. Inspection of the unauthenticated API showed that this parameter exposed review records, creating a publication-gate bypass. A remediation has now been committed to this PR: the public API always filters to approved sources, the query parameter is ignored and the frontend no longer requests review data. The dashboard will remain empty until a source is approved.
 
 The basic database integrity checks passed: no duplicate series-period groups, reversed observation periods, missing retrieval timestamps, invalid-length raw payload hashes or missing source URLs were found. There are 158 null observations, all in the six World Bank annual series. They are retained as null rather than converted to zero.
 
@@ -94,16 +94,16 @@ The failed runs are retained for audit. The latest successful ingestion run in t
 
 ## Source approval and publication boundary
 
-All four registered sources are currently `review`, with zero approved sources. The original frontend and API allowed `include_review=true` to expose those records without authentication. This was identified as a publication-gate bypass during this audit. The current PR changes the API to always return approved sources only, ignores the `include_review` parameter and removes review-mode requests from the frontend. These code changes are not yet merged or deployed. A source being under review is not the same as an observation being provisional:
+At the initial database snapshot, all four registered sources were `review`. Following the separate source reuse review, three sources have since been approved within documented scopes and RBM remains under review. The original frontend and API allowed `include_review=true` to expose those records without authentication. This was identified as a publication-gate bypass during this audit. The current PR changes the API to always return approved sources only, ignores the `include_review` parameter and removes review-mode requests from the frontend. These code changes are not yet merged or deployed. A source being under review is not the same as an observation being provisional:
 
 - `source_approval_status` describes whether the source is approved for API publication.
 - `source_status` describes the provider's observation status, such as `official_published` or `provisional`.
 
-Keep those labels separate throughout the interface. In particular, NSO trade observations are provisional and their source is also under review. CPI observations are official-published while the source itself remains under review.
+Keep those labels separate throughout the interface. In particular, NSO trade observations remain provisional even though the NSO source is approved for redistribution of published aggregate statistics.
 
 ## Actions
 
-1. Keep all four sources under review until dataset-level reuse and redistribution terms are confirmed.
+1. Maintain the three documented approvals within their exact dataset scopes; keep RBM under review until written reuse permission is obtained.
 2. Keep the World Bank nulls visible as unavailable values; do not fill or interpolate them.
 3. Display the World Bank exchange-rate series' 2023 latest non-null period clearly and avoid treating it as current.
 4. Keep the NSO trade figures marked provisional and preserve the FOB/CIF methodology note.
