@@ -277,3 +277,13 @@ td,th{border-color:#eeecf3}
 .ref-country small{display:block;white-space:normal;overflow-wrap:normal}
 .ref-flag{flex:0 0 42px;width:42px}
 @media(max-width:850px){.ref-country{left:12px;right:12px}.ref-country b{font-size:15px}}
+
+/* Sidebar country label: keep Malawi fully visible at every sidebar width */
+.ref-brand{min-width:0;padding:16px 12px;box-sizing:border-box}
+.ref-brand>span{display:block;max-width:100%;overflow:visible;white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.35}
+.ref-country{box-sizing:border-box;min-width:0;gap:12px;padding:13px 12px}
+.ref-country>div{flex:1 1 auto;min-width:0;overflow:visible}
+.ref-country b{display:block;color:#322d48!important;font-size:15px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:visible;letter-spacing:0}
+.ref-country small{display:block;color:#77718a!important;font-size:11px;line-height:1.4;white-space:normal;overflow-wrap:normal}
+.ref-flag{flex:0 0 42px;width:42px;height:26px}
+@media(max-width:850px){.ref-country{left:12px;right:12px}.ref-brand>span{font-size:12px}}
