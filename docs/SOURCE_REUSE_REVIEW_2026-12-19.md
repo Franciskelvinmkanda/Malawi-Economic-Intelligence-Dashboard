@@ -66,21 +66,6 @@ https://www.rbm.mw/Statistics/MajorRates/Home/
 RBM contact information is available at:
 https://www.rbm.mw/
 
-<!-- RBM review questions retained below for historical context -->
-Before permission was confirmed, the review sought confirmation covering:
-
-1. Automated retrieval of the daily buying, middle and selling rates.
-2. Republishing the rates in MEID, including historical values.
-3. Commercial or public-facing use, if MEID may later be monetised.
-4. Required attribution, source links, update frequency and any disclaimer.
-5. Whether caching, archiving and derived charts are permitted.
-
-RBM source page:
-https://www.rbm.mw/Statistics/MajorRates/Home/
-
-RBM contact information is available at:
-https://www.rbm.mw/
-
 ## Required attribution presentation
 
 Use clear attribution on the dashboard and in exported CSV files:
