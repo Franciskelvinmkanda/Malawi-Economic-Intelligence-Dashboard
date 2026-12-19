@@ -94,7 +94,7 @@ def public_sources(request):
 @permission_classes([AllowAny])
 def public_indicators(request):
     queryset = Indicator.objects.filter(
-        series__source__status__in=_visible_source_statuses(request)
+        series__source__status__in=_visible_source_statuses()
     ).distinct().order_by("category", "name")
     paginator = PublicPagination()
     page = paginator.paginate_queryset(queryset, request)
@@ -148,8 +148,8 @@ def public_observations(request):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def latest_observation(request, series_id):
-    series = get_object_or_404(_visible_series(request), pk=series_id)
-    observation = _visible_observations(request).filter(series=series).order_by("-period_end", "-pk").first()
+    series = get_object_or_404(_visible_series(), pk=series_id)
+    observation = _visible_observations().filter(series=series).order_by("-period_end", "-pk").first()
     return Response({
         "series": SeriesSerializer(series).data,
         "observation": ObservationSerializer(observation).data if observation else None,
