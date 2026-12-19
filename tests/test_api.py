@@ -100,7 +100,7 @@ def test_review_source_latest_observation_is_not_public():
 
 
 @pytest.mark.django_db
-def test_review_data_is_available_only_when_explicitly_requested_and_is_labelled():
+def test_review_data_remains_hidden_even_when_include_review_is_requested():
     source = Source.objects.create(
         name="Review source", institution="Publisher", base_url="https://review.example.org",
         status=Source.Status.REVIEW,
@@ -113,12 +113,13 @@ def test_review_data_is_available_only_when_explicitly_requested_and_is_labelled
         source_status="official_published", raw_payload_hash="c" * 64,
     )
     client = APIClient()
-    assert client.get("/api/v1/observations/").json()["count"] == 0
-    response = client.get("/api/v1/observations/?include_review=true")
-    assert response.status_code == 200
-    item = response.json()["results"][0]
-    assert item["value"] == "18.6000000000"
-    assert item["source_approval_status"] == Source.Status.REVIEW
-    assert client.get("/api/v1/sources/?include_review=true").json()["results"][0]["status"] == Source.Status.REVIEW
-    assert client.get("/api/v1/indicators/?include_review=true").json()["count"] == 1
-    assert client.get("/api/v1/series/?include_review=true").json()["count"] == 1
+    for endpoint in (
+        "/api/v1/sources/?include_review=true",
+        "/api/v1/indicators/?include_review=true",
+        "/api/v1/series/?include_review=true",
+        "/api/v1/observations/?include_review=true",
+    ):
+        response = client.get(endpoint)
+        assert response.status_code == 200
+        assert response.json()["count"] == 0
+    assert client.get(f"/api/v1/series/{series.id}/latest/?include_review=true").status_code == 404

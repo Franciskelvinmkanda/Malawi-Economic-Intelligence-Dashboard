@@ -2,7 +2,7 @@
 
 Base path: `/api/v1/`
 
-All endpoints are GET-only. The initial public API returns records only when their source registry status is `approved`. Sources under review or rejected are excluded from source, indicator, series, observation and latest-value endpoints. This is a publication gate, not a substitute for legal review: do not approve a source for public redistribution until its dataset terms are checked.
+All endpoints are GET-only. Public endpoints return records only when their source registry status is `approved`. Sources under review or rejected are excluded from source, indicator, series, observation and latest-value endpoints. The `include_review` query parameter does not override this rule and is ignored. This is a publication gate, not a substitute for legal review: do not approve a source for public redistribution until its dataset terms are checked.
 
 ## Endpoints
 
