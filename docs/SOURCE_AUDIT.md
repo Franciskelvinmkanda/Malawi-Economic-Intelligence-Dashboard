@@ -54,7 +54,7 @@ A publisher's public website is not automatically a reuse licence. The review ch
 | World Bank Indicators API | `approved` | CC BY 4.0 displayed on each of the six MEID indicator pages checked individually. |
 | NSO CPI | `approved` | Malawi Statistical Quality Assurance Framework (April 2023), Requirement 17.1: published statistics are open for free use and re-dissemination with attribution. |
 | NSO international merchandise trade | `approved` | Same NSO policy, scoped to published aggregate statistics only. The approval does not extend to underlying Malawi Revenue Authority customs records or microdata. |
-| RBM daily exchange rates | `review` | RBM page footer states Copyright 2026 Reserve Bank of Malawi. All Rights Reserved. No explicit open-data republication licence was located. |
+| RBM daily exchange rates | `approved` | MEID project owner confirmed permission received from RBM to redisplay the daily exchange-rate data. Approval is limited to the scope and conditions in the original RBM correspondence. |
 
 ### World Bank Indicators API
 
@@ -95,6 +95,6 @@ References:
 - https://www.rbm.mw/Content/ati/Reserve%20Bank%20of%20Malawi%20Access%20to%20Information%20Manual.pdf
 - https://www.rbm.mw/Content/ati/ACCESS%20TO%20INFORMATION%20ACT%2C%202017.pdf
 
-Keep RBM under review. Request written permission covering automated retrieval, historical storage, republication of daily rates and derived charts, commercial use if applicable, attribution and disclaimers. Public accessibility alone is not treated as permission to republish.
+RBM daily exchange-rate data is approved for redisplay based on permission confirmed by the MEID project owner. Preserve the original RBM correspondence and follow its conditions. Do not extend approval to other RBM datasets without separate review. Public accessibility alone is not treated as permission to republish.
 
 See [the detailed source reuse review](SOURCE_REUSE_REVIEW_2026-12-19.md) for the full decision record, attribution guidance and operational conditions.
