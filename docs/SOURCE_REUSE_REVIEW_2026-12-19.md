@@ -10,9 +10,9 @@ Scope: the four source records registered in the MEID Neon `meid` database. This
 | World Bank Indicators API | `approved` | CC BY 4.0 is displayed on each of the six current indicator pages checked individually. | Attribution, link to dataset terms, no endorsement, and recheck metadata for every new indicator. |
 | NSO Consumer Price Index | `approved` | Malawi Statistical Quality Assurance Framework (MSQAF, April 2023), Requirement 17.1 says published statistics are open for free use and re-dissemination provided the responsible agency is referenced. | Published aggregate CPI statistics only. Attribute NSO and link the exact release. |
 | NSO International Merchandise Trade Statistics | `approved` | Same MSQAF Requirement 17.1. | Published aggregate NSO trade statistics only. Does not authorize reuse of underlying Malawi Revenue Authority customs records or microdata. Preserve provisional status and FOB/CIF methodology. |
-| Reserve Bank of Malawi Daily Exchange Rates | `review` | The rate page footer states “Copyright 2026 Reserve Bank of Malawi. All Rights Reserved.” No explicit open-data reuse licence was located. | Do not systematically republish through MEID until RBM confirms permission or a licence. |
+| Reserve Bank of Malawi Daily Exchange Rates | `approved` | MEID project owner confirmed that permission has been received from RBM to redisplay its daily exchange-rate data. | Approval is limited to the daily exchange-rate data covered by RBM's permission. Preserve RBM attribution and follow all conditions in the original correspondence. Do not extend approval to other RBM datasets. |
 
-The three approved records were updated in the Neon `main` branch source registry on 19 December 2026. RBM remains under review. No observations or ingestion records were changed.
+All four registered source records are now approved for their documented scopes. RBM's status was changed in the Neon `main` branch source registry on 19 December 2026 after the MEID project owner confirmed permission to redisplay the daily exchange-rate data. The approval is limited to that RBM dataset; retain the original permission correspondence and follow its conditions. No observations or ingestion records were changed.
 
 ## World Bank indicator-by-indicator check
 
@@ -56,9 +56,18 @@ For both NSO sources:
 
 ## RBM decision
 
-The official RBM exchange-rate page provides public access to daily rates but its footer states “Copyright 2026 Reserve Bank of Malawi. All Rights Reserved.” The page did not expose a separate open-data licence or explicit permission to scrape and systematically redistribute the table.
+The MEID project owner confirmed on 19 December 2026 that permission has been received from the Reserve Bank of Malawi to redisplay its daily exchange-rate data. The RBM source registry record has therefore been changed to `approved` for this dataset.
 
-Public access is not treated as a republication licence. The RBM source remains `review`. Before changing it to approved, request written confirmation covering:
+The approval is scoped to the RBM daily exchange-rate data covered by the permission. Preserve the original RBM correspondence as the evidence record, follow its conditions for attribution, display, update frequency, disclaimers, caching, historical storage and any commercial use, and do not extend this approval to other RBM datasets without a separate review. The correspondence itself was not included in this repository review, so its detailed conditions are not independently reproduced here.
+
+RBM source page:
+https://www.rbm.mw/Statistics/MajorRates/Home/
+
+RBM contact information is available at:
+https://www.rbm.mw/
+
+<!-- RBM review questions retained below for historical context -->
+Before permission was confirmed, the review sought confirmation covering:
 
 1. Automated retrieval of the daily buying, middle and selling rates.
 2. Republishing the rates in MEID, including historical values.
@@ -78,14 +87,14 @@ Use clear attribution on the dashboard and in exported CSV files:
 
 - NSO: `Source: National Statistical Office of Malawi (NSO). [Original release link].`
 - World Bank: `Source: World Bank, World Development Indicators. [Indicator code and original source where named]. Licensed under CC BY 4.0. [Dataset terms link].`
-- RBM: do not publish its observations externally until written reuse permission is obtained.
+- RBM: `Source: Reserve Bank of Malawi (RBM). [Original rates page].` Follow the attribution and any additional conditions in RBM's permission correspondence.
 
 CSV exports should include source name, source URL, indicator code, period, retrieval timestamp, observation status, source approval status and the relevant licence/attribution field. Do not imply World Bank, NSO or RBM endorsement.
 
 ## Operational follow-up
 
-1. Keep the source registry approved only for the three scoped sources above.
-2. Keep RBM under review until written permission is received.
+1. Keep all four source records approved only for their documented scopes.
+2. Retain the RBM permission correspondence and verify that public display, historical values, automated retrieval and any commercial use remain within its terms.
 3. Keep the approved World Bank list constrained to the six reviewed indicator codes; review each additional indicator's own licence metadata.
 4. Keep NSO approvals limited to published aggregate statistics.
 5. Keep source approval separate from observation status. In particular, NSO trade observations remain provisional.
