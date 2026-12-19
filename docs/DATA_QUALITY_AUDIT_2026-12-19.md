@@ -47,6 +47,20 @@ Exports, imports and trade balance each contain 13 monthly observations from Oct
 
 The identity exports minus imports was checked for all 13 periods. Four periods differ from the stored rounded trade balance by US$0.1 million; the maximum absolute difference is US$0.1 million. The parser's reconciliation tolerance is US$0.5 million, so all periods are within the implemented tolerance. Keep the provisional label and do not imply exact reconciliation beyond the published rounding precision.
 
+## Indicator catalogue balance
+
+The 126 indicators are grouped into five categories:
+
+| Category | Indicators |
+|---|---:|
+| Currency | 115 |
+| Trade | 5 |
+| Prices | 4 |
+| Agriculture | 1 |
+| National accounts | 1 |
+
+Currency represents about 91% of the catalogue because the RBM feed creates separate indicators for each currency and quote type. The other categories have much thinner coverage. There are currently no registered labour, fiscal or monetary-condition indicators. Sector pages should show this uneven coverage honestly rather than imply that all parts of the economy are equally represented.
+
 ## Integrity and quality checks
 
 | Check | Result |
