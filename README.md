@@ -13,7 +13,7 @@ A source-traceable economic data platform for Malawi. The project prioritises ve
 - Frontend: React + TypeScript dashboard implemented in `frontend/`; deployment requires a separate Vercel project and an exact CORS origin on the API.
 - Domain: Cloudflare DNS and edge configuration are pending domain selection.
 
-The Neon database contains 702 observations, 109 historical revision records, 46 ingestion runs and 44 data-quality checks. The public API currently returns empty collections because all four sources remain under review. The 109 revision records include known historical false positives from an earlier decimal precision comparison bug; they are retained for audit integrity.
+The Neon database contains 702 observations, 109 historical revision records, 47 ingestion runs and 45 data-quality checks (snapshot: 19 December 2026). All four sources remain under review, so the default public API returns no source observations. The controlled dashboard explicitly requests `include_review=true` and labels source approval separately from provisional observation status. All 109 revision records are no-op false positives from an earlier decimal precision comparison bug; they are retained for audit integrity. See [the data quality audit](docs/DATA_QUALITY_AUDIT_2026-12-19.md) for coverage, null-value, revision and ingestion findings.
 
 ## Principles
 
