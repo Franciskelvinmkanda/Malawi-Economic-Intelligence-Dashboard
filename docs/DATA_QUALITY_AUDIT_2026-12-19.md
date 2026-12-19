@@ -80,7 +80,7 @@ The failed runs are retained for audit. The latest successful ingestion run in t
 
 ## Source approval and publication boundary
 
-All four registered sources are currently `review`, with zero approved sources. The frontend requests `include_review=true` for controlled review and labels the source approval state. The default API omits these records. A source being under review is not the same as an observation being provisional:
+All four registered sources are currently `review`, with zero approved sources. The original frontend and API allowed `include_review=true` to expose those records without authentication. This was identified as a publication-gate bypass during this audit. The current PR changes the API to always return approved sources only, ignores the `include_review` parameter and removes review-mode requests from the frontend. These code changes are not yet merged or deployed. A source being under review is not the same as an observation being provisional:
 
 - `source_approval_status` describes whether the source is approved for API publication.
 - `source_status` describes the provider's observation status, such as `official_published` or `provisional`.
@@ -95,6 +95,6 @@ Keep those labels separate throughout the interface. In particular, NSO trade ob
 4. Keep the NSO trade figures marked provisional and preserve the FOB/CIF methodology note.
 5. Preserve the 109 no-op revision rows for audit, but exclude them from counts of actual value changes.
 6. Monitor World Bank upstream 502/timeouts and retain failed ingestion runs.
-7. Keep the frontend's explicit review-mode behavior visible and never interpret review-mode access as publication approval.
+7. Keep the public dashboard and API restricted to approved sources. Do not restore an unauthenticated review-mode parameter; use a separately authenticated internal workflow if review data must be inspected.
 
 This audit is a snapshot of stored database records and checks. It does not independently verify the upstream publisher's current website, the legal status of reuse permissions, or the completeness of raw provider archives.
