@@ -50,9 +50,7 @@ return <div className="ref-shell">{mobile&&<button className="ref-scrim" onClick
 <section className="ref-panel ref-quality">
    <div className="ref-panel-head"><div><h2><ShieldCheck size={18}/> Published data quality</h2><p>Checks on observations visible through the read-only API</p></div><span className="ref-quality-total">{dataQuality.total.toLocaleString()} records examined</span></div>
    <div className="ref-quality-grid">
-     <article><span>Approved observations</span><b>{dataQuality.approved.toLocaleString()}</b></article>
-     <article><span>Under review</span><b>{dataQuality.review.toLocaleString()}</b></article>
-     <article><span>Rejected observations</span><b>{dataQuality.rejected.toLocaleString()}</b></article>
+     <article><span>Published observations</span><b>{dataQuality.total.toLocaleString()}</b></article>
      <article><span>Missing values</span><b>{dataQuality.missingValues.toLocaleString()}</b></article>
      <article><span>Duplicate period records</span><b>{dataQuality.duplicatePeriodRecords.toLocaleString()}</b></article>
      <article><span>Invalid records</span><b>{dataQuality.invalidRecords.toLocaleString()}</b></article>
