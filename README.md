@@ -7,10 +7,10 @@ A source-traceable economic data platform for Malawi. The project prioritises ve
 - Phase 1: Foundation — complete.
 - Phase 2: World Bank annual pipeline — implemented and live-ingested for all six initial indicators.
 - Phase 3: Primary Malawi data — live ingestion verified for RBM daily exchange rates, NSO monthly CPI and NSO monthly merchandise trade.
-- Phase 4: Read-only Django API and React dashboard interface — implemented; frontend deployment and source approval remain outstanding.
+- Phase 4: Read-only Django API and React dashboard interface — implemented; the source registry now approves three scoped datasets and keeps RBM exchange rates under review.
 - Database migration: Neon is the live PostgreSQL database for the deployed Django API and scheduled ingestion. Supabase remains available for rollback until independent backup and final recovery checks are complete.
-- Deployment: the Django API is live on Vercel and connected to Neon. The React frontend is implemented in `frontend/` and is ready for a separate Vercel project. Custom domain and Cloudflare edge configuration remain pending.
-- Frontend: React + TypeScript dashboard implemented in `frontend/`; deployment requires a separate Vercel project and an exact CORS origin on the API.
+- Deployment: the Django API and React frontend have separate Vercel deployments. Custom domain and Cloudflare edge configuration remain pending.
+- Frontend: React + TypeScript dashboard implemented and deployed in `frontend/`; exact CORS origin and production smoke checks remain part of release validation.
 - Domain: Cloudflare DNS and edge configuration are pending domain selection.
 
 The Neon database contains 702 observations, 109 historical revision records, 47 ingestion runs and 45 data-quality checks (snapshot: 19 December 2026). Three sources are now approved for the scoped published datasets: World Bank WDI (six individually checked indicators) and NSO CPI and aggregate merchandise trade. RBM daily exchange rates remain under review pending written reuse permission. The public API exposes only approved sources. The API exposes approved sources only; adding `include_review=true` cannot bypass the publication gate. All 109 revision records are no-op false positives from an earlier decimal precision comparison bug; they are retained for audit integrity. See [the data quality audit](docs/DATA_QUALITY_AUDIT_2026-12-19.md) for coverage, null-value, revision and ingestion findings, and [the source reuse review](docs/SOURCE_REUSE_REVIEW_2026-12-19.md) for the evidence, conditions and source-level decisions.
@@ -59,7 +59,7 @@ The API is GET-only and exposes only approved sources:
 - GET /api/v1/observations/
 - GET /api/v1/series/{id}/latest/
 
-Filters, pagination and response fields are documented in [docs/API.md](docs/API.md). The API foundation is implemented and has a manual Neon smoke-check workflow, but it is not a public launch: source permissions, production deployment, rate limiting, monitoring and security review remain outstanding.
+Filters, pagination and response fields are documented in [docs/API.md](docs/API.md). The API foundation is implemented and has a manual Neon smoke-check workflow. The source reuse decisions are documented, but this is not a public launch: rate limiting, monitoring, security review and final production verification remain outstanding.
 
 ## Local development
 
