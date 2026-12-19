@@ -269,3 +269,11 @@ td,th{border-color:#eeecf3}
 .ref-report-note svg{flex:0 0 auto;color:#6652bb}
 @media(max-width:760px){.ref-report-intro,.ref-report-export{align-items:stretch;flex-direction:column}.ref-report-intro-stat{min-width:0}.ref-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ref-report-export-actions{justify-items:start}}
 @media(max-width:480px){.ref-report-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ref-report-kpis article{padding:12px 10px}.ref-report-kpis b{font-size:19px}.ref-report-grid{grid-template-columns:1fr}.ref-report-card{padding:13px}.ref-report-section-head{align-items:flex-start;flex-direction:column}}
+
+/* Sidebar country label: keep the country name intact at narrow widths */
+.ref-country{box-sizing:border-box;min-width:0;gap:10px;padding:12px 10px}
+.ref-country>div{flex:1 1 auto;min-width:0;overflow:visible}
+.ref-country b{display:block;width:max-content;max-width:100%;white-space:nowrap;word-break:normal;overflow-wrap:normal;line-height:1.25;letter-spacing:0}
+.ref-country small{display:block;white-space:normal;overflow-wrap:normal}
+.ref-flag{flex:0 0 42px;width:42px}
+@media(max-width:850px){.ref-country{left:12px;right:12px}.ref-country b{font-size:15px}}
