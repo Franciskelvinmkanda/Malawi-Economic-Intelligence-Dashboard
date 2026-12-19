@@ -2,7 +2,7 @@
 
 A source-traceable economic data platform for Malawi. The project prioritises verified observations, historical preservation, transparent freshness and reproducible ingestion over unsupported claims of real-time data.
 
-## Project status — 18 December 2026
+## Project status — 19 December 2026
 
 - Phase 1: Foundation — complete.
 - Phase 2: World Bank annual pipeline — implemented and live-ingested for all six initial indicators.
@@ -13,7 +13,7 @@ A source-traceable economic data platform for Malawi. The project prioritises ve
 - Frontend: React + TypeScript dashboard implemented in `frontend/`; deployment requires a separate Vercel project and an exact CORS origin on the API.
 - Domain: Cloudflare DNS and edge configuration are pending domain selection.
 
-The Neon database contains 702 observations, 109 historical revision records, 47 ingestion runs and 45 data-quality checks (snapshot: 19 December 2026). All four sources remain under review, so the public API and dashboard currently return no source observations. The API exposes approved sources only; adding `include_review=true` cannot bypass the publication gate. All 109 revision records are no-op false positives from an earlier decimal precision comparison bug; they are retained for audit integrity. See [the data quality audit](docs/DATA_QUALITY_AUDIT_2026-12-19.md) for coverage, null-value, revision and ingestion findings.
+The Neon database contains 702 observations, 109 historical revision records, 47 ingestion runs and 45 data-quality checks (snapshot: 19 December 2026). Three sources are now approved for the scoped published datasets: World Bank WDI (six individually checked indicators) and NSO CPI and aggregate merchandise trade. RBM daily exchange rates remain under review pending written reuse permission. The public API exposes only approved sources. The API exposes approved sources only; adding `include_review=true` cannot bypass the publication gate. All 109 revision records are no-op false positives from an earlier decimal precision comparison bug; they are retained for audit integrity. See [the data quality audit](docs/DATA_QUALITY_AUDIT_2026-12-19.md) for coverage, null-value, revision and ingestion findings, and [the source reuse review](docs/SOURCE_REUSE_REVIEW_2026-12-19.md) for the evidence, conditions and source-level decisions.
 
 ## Principles
 
@@ -32,9 +32,9 @@ The Neon database contains 702 observations, 109 historical revision records, 47
 - **National Statistical Office:** monthly headline, food and non-food year-on-year CPI. Official report archive: https://nsomalawi.mw/report-type/consumer-price-index/
 - **National Statistical Office:** monthly merchandise exports, imports and trade balance. Official report archive: https://nsomalawi.mw/report-type/trade-balance/
 
-NSO trade figures are stored as provisional; exports are FOB and imports CIF. RBM and NSO source records remain under review for reuse/redistribution terms. Their observations are therefore intentionally excluded from the public API until those terms are reviewed and the sources are approved.
+NSO trade figures are stored as provisional; exports are FOB and imports CIF. NSO published aggregate statistics are approved for reuse with attribution under the 2023 Malawi Statistical Quality Assurance Framework. NSO trade observations remain provisional. RBM rates remain excluded from the public API pending written reuse permission.
 
-The World Bank Indicators API is the international historical comparison source. Its six initial WDI series have 66 annual observation rows each; null provider values remain null.
+The World Bank Indicators API is approved for the six individually checked WDI indicators under CC BY 4.0. Its six initial series have 66 annual observation rows each; null provider values remain null. New indicators require an individual licence check.
 
 ## Architecture
 
