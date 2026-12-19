@@ -64,29 +64,27 @@ class ObservationSerializer(serializers.ModelSerializer):
         )
 
 
-def _visible_source_statuses(request):
-    statuses = [Source.Status.APPROVED]
-    if request.query_params.get("include_review", "").lower() == "true":
-        statuses.append(Source.Status.REVIEW)
-    return statuses
+def _visible_source_statuses():
+    """Public endpoints expose approved sources only; query parameters cannot bypass this gate."""
+    return [Source.Status.APPROVED]
 
 
-def _visible_series(request):
+def _visible_series():
     return Series.objects.filter(
-        source__status__in=_visible_source_statuses(request)
+        source__status__in=_visible_source_statuses()
     ).select_related("indicator", "source")
 
 
-def _visible_observations(request):
+def _visible_observations():
     return Observation.objects.filter(
-        series__source__status__in=_visible_source_statuses(request)
+        series__source__status__in=_visible_source_statuses()
     ).select_related("series__indicator", "series__source")
 
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_sources(request):
-    queryset = Source.objects.filter(status__in=_visible_source_statuses(request)).order_by("institution", "name")
+    queryset = Source.objects.filter(status__in=_visible_source_statuses()).order_by("institution", "name")
     paginator = PublicPagination()
     page = paginator.paginate_queryset(queryset, request)
     return paginator.get_paginated_response(SourceSerializer(page, many=True).data)
@@ -106,7 +104,7 @@ def public_indicators(request):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_series(request):
-    queryset = _visible_series(request).order_by("indicator__category", "indicator__name", "id")
+    queryset = _visible_series().order_by("indicator__category", "indicator__name", "id")
     indicator_code = request.query_params.get("indicator")
     frequency = request.query_params.get("frequency")
     if indicator_code:
@@ -124,7 +122,7 @@ def public_series(request):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_observations(request):
-    queryset = _visible_observations(request).order_by("period_start", "series_id")
+    queryset = _visible_observations().order_by("period_start", "series_id")
     series_id = request.query_params.get("series")
     start_text = request.query_params.get("start")
     end_text = request.query_params.get("end")
