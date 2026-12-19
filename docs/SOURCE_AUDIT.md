@@ -47,40 +47,54 @@ The NSO trade connector is merged and live-verified. It loaded 13 monthly period
 
 ## Reuse and redistribution terms review
 
-This review distinguishes permission to access public information from permission to republish source material or redistribute datasets. The database source registry therefore remains `review` until the relevant dataset-level conditions are confirmed.
+A publisher's public website is not automatically a reuse licence. The review checked the controlling source policy and, for World Bank data, each current indicator page. The resulting source-level decisions were recorded in the Neon `main` source registry on 19 December 2026.
+
+| Source | Current registry status | Decision basis |
+|---|---|---|
+| World Bank Indicators API | `approved` | CC BY 4.0 displayed on each of the six MEID indicator pages checked individually. |
+| NSO CPI | `approved` | Malawi Statistical Quality Assurance Framework (April 2023), Requirement 17.1: published statistics are open for free use and re-dissemination with attribution. |
+| NSO international merchandise trade | `approved` | Same NSO policy, scoped to published aggregate statistics only. The approval does not extend to underlying Malawi Revenue Authority customs records or microdata. |
+| RBM daily exchange rates | `review` | RBM page footer states Copyright 2026 Reserve Bank of Malawi. All Rights Reserved. No explicit open-data republication licence was located. |
 
 ### World Bank Indicators API
 
-The World Bank's current dataset terms state that World Bank-produced datasets are generally made available under CC BY 4.0 unless a dataset is labelled otherwise. The terms permit API use to facilitate access through another website or software application, subject to attribution and other conditions. However, the terms explicitly warn that some indicators contain third-party data and may have separate restrictions or require consent from the original provider.
+The six current indicator pages all display CC BY 4.0:
+
+- FP.CPI.TOTL.ZG — https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG
+- NE.EXP.GNFS.CD — https://data.worldbank.org/indicator/NE.EXP.GNFS.CD
+- NE.IMP.GNFS.CD — https://data.worldbank.org/indicator/NE.IMP.GNFS.CD
+- NV.AGR.TOTL.ZS — https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS
+- NY.GDP.MKTP.KD.ZG — https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG
+- PA.NUS.FCRF — https://data.worldbank.org/indicator/PA.NUS.FCRF
+
+The inflation and official exchange-rate pages identify IMF International Financial Statistics as the original source. Attribute World Bank, World Development Indicators and identify IMF where applicable. World Bank dataset terms allow API use to facilitate access through other applications, subject to attribution and conditions, but warn that some third-party datasets can have exceptions. Approval therefore applies only to these six checked indicators. Review each additional indicator's metadata before ingestion or publication.
 
 References:
 - https://www.worldbank.org/ext/en/legal/terms-conditions/datasets
 - https://datacatalog.worldbank.org/public-licenses
 - https://datacatalog.worldbank.org/faq
 
-MEID action: do not automatically assign CC BY 4.0 to every World Bank API series. Verify the source/metadata for each of the six selected WDI indicators, retain attribution and link to the applicable terms. The World Bank source remains under review until this indicator-level check is documented.
-
 ### National Statistical Office
 
-The Malawi National Data Archive's terms distinguish open data, public-use files and licensed files. They restrict redistribution of non-open datasets without written NSO permission. That policy concerns the archive's studies and microdata; it should not be assumed to be the licence for aggregate CPI and trade bulletins. The public CPI and trade report pages inspected do not, by themselves, establish an explicit open-data licence for republication in MEID.
+The Malawi Statistical Quality Assurance Framework, published by NSO in April 2023, states under Requirement 17.1 that published statistics are open for free use and re-dissemination provided the responsible agency is referenced.
 
-References:
-- https://demo2.gov.mw/mnada/index.php/terms-of-use
-- https://nsomalawi.mw/report-type/consumer-price-index/
-- https://nsomalawi.mw/report-type/trade-balance/
+Reference:
+- https://cms.nsomalawi.mw/api/download/410/Malawi-Statistical-Quality-Assurance-Framework_April-2023_FINAL.pdf
 
-MEID action: keep both NSO sources under review. Request written clarification from NSO on republication of the aggregate monthly statistics, derived charts, archived report files and API access. Continue internal ingestion and validation, but do not expose downloadable source files or imply an open licence until confirmed.
+The approvals are limited to the published aggregate CPI and merchandise trade statistics. Attribute NSO and link to the exact monthly release. They do not grant rights to microdata, report artwork, logos, unrelated third-party material or underlying MRA customs records. NSO trade observations remain marked provisional; source approval does not change their observation status.
+
+The National Statistics Act 2013 describes NSO's functions for publishing and disseminating statistical information:
+- https://nsomalawi.mw/publication/national-statistics-act-2013-2/
 
 ### Reserve Bank of Malawi
 
-The RBM Access to Information Manual says information seekers should use information according to the justification in their request and, where used in a document, provide the information holder a copy within five working days of publication. It also states that reproduction fees may apply. This is an access-to-information framework, not an explicit blanket licence for automated scraping or unrestricted online redistribution.
+The RBM daily exchange-rate page displays a footer stating Copyright 2026 Reserve Bank of Malawi. All Rights Reserved. The page does not expose an explicit open-data licence for systematic automated republication.
 
 References:
+- https://www.rbm.mw/Statistics/MajorRates/Home/
 - https://www.rbm.mw/Content/ati/Reserve%20Bank%20of%20Malawi%20Access%20to%20Information%20Manual.pdf
 - https://www.rbm.mw/Content/ati/ACCESS%20TO%20INFORMATION%20ACT%2C%202017.pdf
 
-MEID action: keep RBM under review and request written clarification on republication of the daily exchange-rate table, historical storage, charts and automated API-style access. The fact that the table is publicly viewable does not, by itself, settle redistribution rights.
+Keep RBM under review. Request written permission covering automated retrieval, historical storage, republication of daily rates and derived charts, commercial use if applicable, attribution and disclaimers. Public accessibility alone is not treated as permission to republish.
 
-## Current decision
-
-All four sources remain under review in the live registry. This is intentional and prevents the read-only public API from exposing data before the relevant reuse conditions are confirmed. The dashboard can be developed against a controlled development environment, but a public release must preserve this source-approval gate.
+See [the detailed source reuse review](SOURCE_REUSE_REVIEW_2026-12-19.md) for the full decision record, attribution guidance and operational conditions.
