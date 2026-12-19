@@ -6,7 +6,7 @@ Scope: read-only inspection of the source registry, indicators, series, observat
 
 ## Executive summary
 
-The database contains 702 observations across four source registries, 126 indicators and 126 series. All four sources are currently marked `review`; none is approved for public redistribution. The frontend explicitly requests `include_review=true` so that the controlled dashboard can inspect those records. This does not change the source approval state. The default public API omits review sources.
+The database contains 702 observations across four source registries, 126 indicators and 126 series. All four sources are currently marked `review`; none is approved for public redistribution. At the time of the database audit, the frontend explicitly requested `include_review=true`. Inspection of the unauthenticated API showed that this parameter exposed review records, creating a publication-gate bypass. A remediation has now been committed to this PR: the public API always filters to approved sources, the query parameter is ignored and the frontend no longer requests review data. The dashboard will remain empty until a source is approved.
 
 The basic database integrity checks passed: no duplicate series-period groups, reversed observation periods, missing retrieval timestamps, invalid-length raw payload hashes or missing source URLs were found. There are 158 null observations, all in the six World Bank annual series. They are retained as null rather than converted to zero.
 
